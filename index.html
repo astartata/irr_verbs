@@ -1080,6 +1080,71 @@
             color: #0b1120;
         }
 
+        /* Панель порядка (По порядку / Перемешать) и кругов */
+        .order-control-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .order-toggle-btn {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .order-toggle-btn.shuffled {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: #c7d2fe;
+        }
+
+        .verb-tag-chip {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid var(--border);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Карточка финиша круга */
+        .round-summary-card {
+            background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-surface) 100%);
+            border: 1.5px solid var(--accent);
+            border-radius: var(--radius-lg);
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .round-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 4px 0;
+        }
+
+        .round-stat-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 8px;
+        }
+
         /* Бейджи Актив / Пассив внутри карточек */
         .voice-role-badge {
             display: inline-flex;
@@ -1137,7 +1202,7 @@
         </button>
 
         <button type="button" class="top-btn accent" onclick="openDictionary()">
-            📚 94
+            📚 136
         </button>
 
         <button type="button" class="top-btn" onclick="openHelpModal()" title="Как заниматься" aria-label="Инструкция">
@@ -1230,11 +1295,11 @@
         </div>
     </div>
 
-    <!-- СПРАВОЧНИК ВСЕХ 94 ГЛАГОЛОВ -->
+    <!-- СПРАВОЧНИК ВСЕХ 136 ГЛАГОЛОВ -->
     <div class="modal-overlay" id="dict-modal">
         <div class="modal-sheet">
             <div class="modal-top">
-                <div style="font-size:15px; font-weight:800;">📚 Все 94 глагола (12 кластеров)</div>
+                <div style="font-size:15px; font-weight:800;">📚 Все 136 глаголов (8 кластеров)</div>
                 <button type="button" class="top-btn accent" onclick="closeDictionary()">✕ Закрыть</button>
             </div>
             <div class="dict-toolbar">
@@ -1374,144 +1439,181 @@
 
     <script>
         /* =========================================================================
-         * 1. БАЗА ДАННЫХ: 94 ПОВСЕДНЕВНЫХ ГЛАГОЛА В 12 ЗВУКОВЫХ КЛАСТЕРАХ
+         * 1. БАЗА ДАННЫХ: 136 ПОВСЕДНЕВНЫХ ГЛАГОЛОВ В 8 СТРОГИХ ЗВУКОВЫХ КЛАСТЕРАХ
          * ========================================================================= */
         const CLUSTERS = [
-            { id: 1, name: 'Кластер 1: 3 одинаковые формы' },
-            { id: 2, name: 'Кластер 2: -ought / -aught [ɔːt]' },
-            { id: 3, name: 'Кластер 3: Чередование i — a — u' },
-            { id: 4, name: 'Кластер 4: -ew — -own / -awn' },
-            { id: 5, name: 'Кластер 5: -t + краткая [e]' },
-            { id: 6, name: 'Кластер 6: Замена -d → -t' },
-            { id: 7, name: 'Кластер 7: [oʊ] в V2 + -en' },
-            { id: 8, name: 'Кластер 8: [aʊ]/[ɔː] + -en' },
-            { id: 9, name: 'Кластер 9: Переход в звук [ʌ]' },
-            { id: 10, name: 'Кластер 10: Смена на [aʊ]/[eɪ]' },
-            { id: 11, name: 'Кластер 11: Смена на [oʊ]/[ɔː]/[e]' },
-            { id: 12, name: 'Кластер 12: Базовые опорные' }
+            { id: 1, name: 'Кластер 1: 3 одинаковые формы (V1=V2=V3)' },
+            { id: 2, name: 'Кластер 2: Чередование i → a → u / [ʌ]' },
+            { id: 3, name: 'Кластер 3: Долгий [iː] → краткий [e]' },
+            { id: 4, name: 'Кластер 4: Замена финала на [-t] или [-d]' },
+            { id: 5, name: 'Кластер 5: -ought / -aught [ɔːt]' },
+            { id: 6, name: 'Кластер 6: Дифтонг [aɪ] → [oʊ] / [aʊ]' },
+            { id: 7, name: 'Кластер 7: Третья форма на -en / -n' },
+            { id: 8, name: 'Кластер 8: Уникальные и «бумеранги»' }
         ];
 
         const VERBS = [
-            { id: 'cut', cluster: 1, v1: 'cut', v2: 'cut', v3: 'cut', phon: '[kʌt – kʌt – kʌt]', ru: 'резать' },
-            { id: 'shut', cluster: 1, v1: 'shut', v2: 'shut', v3: 'shut', phon: '[ʃʌt – ʃʌt – ʃʌt]', ru: 'закрывать' },
-            { id: 'put', cluster: 1, v1: 'put', v2: 'put', v3: 'put', phon: '[pʊt – pʊt – pʊt]', ru: 'класть' },
-            { id: 'let', cluster: 1, v1: 'let', v2: 'let', v3: 'let', phon: '[let – let – let]', ru: 'позволять' },
-            { id: 'set', cluster: 1, v1: 'set', v2: 'set', v3: 'set', phon: '[set – set – set]', ru: 'устанавливать, ставить' },
-            { id: 'hit', cluster: 1, v1: 'hit', v2: 'hit', v3: 'hit', phon: '[hɪt – hɪt – hɪt]', ru: 'ударять' },
-            { id: 'fit', cluster: 1, v1: 'fit', v2: 'fit', v3: 'fit', phon: '[fɪt – fɪt – fɪt]', ru: 'подходить по размеру' },
-            { id: 'quit', cluster: 1, v1: 'quit', v2: 'quit', v3: 'quit', phon: '[kwɪt – kwɪt – kwɪt]', ru: 'бросать, увольняться' },
-            { id: 'hurt', cluster: 1, v1: 'hurt', v2: 'hurt', v3: 'hurt', phon: '[hɜːrt – hɜːrt – hɜːrt]', ru: 'причинять боль, ушибить' },
+            // КЛАСТЕР 1: Все три формы одинаковые (18 глаголов)
+            { id: 'bet', cluster: 1, v1: 'bet', v2: 'bet', v3: 'bet', phon: '[bet – bet – bet]', ru: 'держать пари, спорить' },
+            { id: 'burst', cluster: 1, v1: 'burst', v2: 'burst', v3: 'burst', phon: '[bɜːrst – bɜːrst – bɜːrst]', ru: 'взрываться, лопаться' },
+            { id: 'cast', cluster: 1, v1: 'cast', v2: 'cast', v3: 'cast', phon: '[kæst – kæst – kæst]', ru: 'бросать, распределять роли' },
             { id: 'cost', cluster: 1, v1: 'cost', v2: 'cost', v3: 'cost', phon: '[kɔːst – kɔːst – kɔːst]', ru: 'стоить' },
+            { id: 'cut', cluster: 1, v1: 'cut', v2: 'cut', v3: 'cut', phon: '[kʌt – kʌt – kʌt]', ru: 'резать' },
+            { id: 'fit', cluster: 1, v1: 'fit', v2: 'fit', v3: 'fit', phon: '[fɪt – fɪt – fɪt]', ru: 'подходить по размеру' },
+            { id: 'hit', cluster: 1, v1: 'hit', v2: 'hit', v3: 'hit', phon: '[hɪt – hɪt – hɪt]', ru: 'ударять, попадать' },
+            { id: 'hurt', cluster: 1, v1: 'hurt', v2: 'hurt', v3: 'hurt', phon: '[hɜːrt – hɜːrt – hɜːrt]', ru: 'причинять боль, ушибить' },
+            { id: 'let', cluster: 1, v1: 'let', v2: 'let', v3: 'let', phon: '[let – let – let]', ru: 'позволять, разрешать' },
+            { id: 'put', cluster: 1, v1: 'put', v2: 'put', v3: 'put', phon: '[pʊt – pʊt – pʊt]', ru: 'класть, ставить' },
+            { id: 'quit', cluster: 1, v1: 'quit', v2: 'quit', v3: 'quit', phon: '[kwɪt – kwɪt – kwɪt]', ru: 'бросать, увольняться' },
+            { id: 'rid', cluster: 1, v1: 'rid', v2: 'rid', v3: 'rid', phon: '[rɪd – rɪd – rɪd]', ru: 'избавлять' },
+            { id: 'set', cluster: 1, v1: 'set', v2: 'set', v3: 'set', phon: '[set – set – set]', ru: 'ставить, настраивать' },
+            { id: 'shut', cluster: 1, v1: 'shut', v2: 'shut', v3: 'shut', phon: '[ʃʌt – ʃʌt – ʃʌt]', ru: 'закрывать, захлопывать' },
+            { id: 'split', cluster: 1, v1: 'split', v2: 'split', v3: 'split', phon: '[splɪt – splɪt – splɪt]', ru: 'раскалывать, делить' },
             { id: 'spread', cluster: 1, v1: 'spread', v2: 'spread', v3: 'spread', phon: '[spred – spred – spred]', ru: 'распространять, намазывать' },
-            { id: 'read', cluster: 1, v1: 'read', v2: 'read', v3: 'read', phon: '[riːd – red – red]', ru: 'читать' },
+            { id: 'upset', cluster: 1, v1: 'upset', v2: 'upset', v3: 'upset', phon: '[ʌpˈset – ʌpˈset – ʌpˈset]', ru: 'расстраивать' },
 
-            { id: 'bring', cluster: 2, v1: 'bring', v2: 'brought', v3: 'brought', phon: '[brɪŋ – brɔːt – brɔːt]', ru: 'приносить' },
-            { id: 'buy', cluster: 2, v1: 'buy', v2: 'bought', v3: 'bought', phon: '[baɪ – bɔːt – bɔːt]', ru: 'покупать' },
-            { id: 'fight', cluster: 2, v1: 'fight', v2: 'fought', v3: 'fought', phon: '[faɪt – fɔːt – fɔːt]', ru: 'бороться, драться' },
-            { id: 'think', cluster: 2, v1: 'think', v2: 'thought', v3: 'thought', phon: '[θɪŋk – θɔːt – θɔːt]', ru: 'думать' },
-            { id: 'teach', cluster: 2, v1: 'teach', v2: 'taught', v3: 'taught', phon: '[tiːtʃ – tɔːt – tɔːt]', ru: 'учить, обучать' },
-            { id: 'catch', cluster: 2, v1: 'catch', v2: 'caught', v3: 'caught', phon: '[kætʃ – kɔːt – kɔːt]', ru: 'ловить, успевать' },
+            // КЛАСТЕР 2: Чередование i -> a -> u (2А) и [ɪ] -> [ʌ] -> [ʌ] (2Б) (16 глаголов)
+            { id: 'begin', cluster: 2, v1: 'begin', v2: 'began', v3: 'begun', phon: '[bɪˈɡɪn – bɪˈɡæn – bɪˈɡʌn]', ru: 'начинать' },
+            { id: 'drink', cluster: 2, v1: 'drink', v2: 'drank', v3: 'drunk', phon: '[drɪŋk – dræŋk – drʌŋk]', ru: 'пить' },
+            { id: 'ring', cluster: 2, v1: 'ring', v2: 'rang', v3: 'rung', phon: '[rɪŋ – ræŋ – rʌŋ]', ru: 'звонить' },
+            { id: 'shrink', cluster: 2, v1: 'shrink', v2: 'shrank', v3: 'shrunk', phon: '[ʃrɪŋk – ʃræŋk – ʃrʌŋk]', ru: 'сжиматься, садиться (о ткани)' },
+            { id: 'sing', cluster: 2, v1: 'sing', v2: 'sang', v3: 'sung', phon: '[sɪŋ – sæŋ – sʌŋ]', ru: 'петь' },
+            { id: 'sink', cluster: 2, v1: 'sink', v2: 'sank', v3: 'sunk', phon: '[sɪŋk – sæŋk – sʌŋk]', ru: 'тонуть' },
+            { id: 'spring', cluster: 2, v1: 'spring', v2: 'sprang', v3: 'sprung', phon: '[sprɪŋ – spræŋ – sprʌŋ]', ru: 'прыгать, возникать' },
+            { id: 'swim', cluster: 2, v1: 'swim', v2: 'swam', v3: 'swum', phon: '[swɪm – swæm – swʌm]', ru: 'плавать' },
+            { id: 'dig', cluster: 2, v1: 'dig', v2: 'dug', v3: 'dug', phon: '[dɪɡ – dʌɡ – dʌɡ]', ru: 'копать' },
+            { id: 'hang', cluster: 2, v1: 'hang', v2: 'hung', v3: 'hung', phon: '[hæŋ – hʌŋ – hʌŋ]', ru: 'вешать, висеть' },
+            { id: 'spin', cluster: 2, v1: 'spin', v2: 'spun', v3: 'spun', phon: '[spɪn – spʌn – spʌn]', ru: 'крутить, вращать' },
+            { id: 'stick', cluster: 2, v1: 'stick', v2: 'stuck', v3: 'stuck', phon: '[stɪk – stʌk – stʌk]', ru: 'приклеивать, застревать' },
+            { id: 'sting', cluster: 2, v1: 'sting', v2: 'stung', v3: 'stung', phon: '[stɪŋ – stʌŋ – stʌŋ]', ru: 'жалить' },
+            { id: 'strike', cluster: 2, v1: 'strike', v2: 'struck', v3: 'struck', phon: '[straɪk – strʌk – strʌk]', ru: 'ударять, бастовать' },
+            { id: 'swing', cluster: 2, v1: 'swing', v2: 'swung', v3: 'swung', phon: '[swɪŋ – swʌŋ – swʌŋ]', ru: 'качать, размахивать' },
+            { id: 'win', cluster: 2, v1: 'win', v2: 'won', v3: 'won', phon: '[wɪn – wʌn – wʌn]', ru: 'побеждать, выигрывать' },
 
-            { id: 'ring', cluster: 3, v1: 'ring', v2: 'rang', v3: 'rung', phon: '[rɪŋ – ræŋ – rʌŋ]', ru: 'звонить' },
-            { id: 'sing', cluster: 3, v1: 'sing', v2: 'sang', v3: 'sung', phon: '[sɪŋ – sæŋ – sʌŋ]', ru: 'петь' },
-            { id: 'drink', cluster: 3, v1: 'drink', v2: 'drank', v3: 'drunk', phon: '[drɪŋk – dræŋk – drʌŋk]', ru: 'пить' },
-            { id: 'swim', cluster: 3, v1: 'swim', v2: 'swam', v3: 'swum', phon: '[swɪm – swæm – swʌm]', ru: 'плавать' },
-            { id: 'begin', cluster: 3, v1: 'begin', v2: 'began', v3: 'begun', phon: '[bɪˈɡɪn – bɪˈɡæn – bɪˈɡʌn]', ru: 'начинать' },
-            { id: 'run', cluster: 3, v1: 'run', v2: 'ran', v3: 'run', phon: '[rʌn – ræn – rʌn]', ru: 'бегать' },
+            // КЛАСТЕР 3: Долгий [iː] переходит в короткий [e] (18 глаголов, включая read!)
+            { id: 'bleed', cluster: 3, v1: 'bleed', v2: 'bled', v3: 'bled', phon: '[bliːd – bled – bled]', ru: 'кровоточить' },
+            { id: 'breed', cluster: 3, v1: 'breed', v2: 'bred', v3: 'bred', phon: '[briːd – bred – bred]', ru: 'разводить (животных)' },
+            { id: 'creep', cluster: 3, v1: 'creep', v2: 'crept', v3: 'crept', phon: '[kriːp – crept – crept]', ru: 'ползать, красться' },
+            { id: 'deal', cluster: 3, v1: 'deal', v2: 'dealt', v3: 'dealt', phon: '[diːl – delt – delt]', ru: 'иметь дело, раздавать' },
+            { id: 'dream', cluster: 3, v1: 'dream', v2: 'dreamt', v3: 'dreamt', phon: '[driːm – dremt – dremt]', ru: 'мечтать, видеть сон' },
+            { id: 'feed', cluster: 3, v1: 'feed', v2: 'fed', v3: 'fed', phon: '[fiːd – fed – fed]', ru: 'кормить' },
+            { id: 'feel', cluster: 3, v1: 'feel', v2: 'felt', v3: 'felt', phon: '[fiːl – felt – felt]', ru: 'чувствовать' },
+            { id: 'flee', cluster: 3, v1: 'flee', v2: 'fled', v3: 'fled', phon: '[fliː – fled – fled]', ru: 'спасаться бегством' },
+            { id: 'keep', cluster: 3, v1: 'keep', v2: 'kept', v3: 'kept', phon: '[kiːp – kept – kept]', ru: 'хранить, держать' },
+            { id: 'kneel', cluster: 3, v1: 'kneel', v2: 'knelt', v3: 'knelt', phon: '[niːl – nelt – nelt]', ru: 'стоять на коленях' },
+            { id: 'lead', cluster: 3, v1: 'lead', v2: 'led', v3: 'led', phon: '[liːd – led – led]', ru: 'вести, лидировать' },
+            { id: 'lean', cluster: 3, v1: 'lean', v2: 'leant', v3: 'leant', phon: '[liːn – lent – lent]', ru: 'наклоняться, прислоняться' },
+            { id: 'leap', cluster: 3, v1: 'leap', v2: 'leapt', v3: 'leapt', phon: '[liːp – lept – lept]', ru: 'прыгать' },
+            { id: 'leave', cluster: 3, v1: 'leave', v2: 'left', v3: 'left', phon: '[liːv – left – left]', ru: 'уезжать, оставлять' },
+            { id: 'mean', cluster: 3, v1: 'mean', v2: 'meant', v3: 'meant', phon: '[miːn – ment – ment]', ru: 'значить, иметь в виду' },
+            { id: 'meet', cluster: 3, v1: 'meet', v2: 'met', v3: 'met', phon: '[miːt – met – met]', ru: 'встречать' },
+            { id: 'read', cluster: 3, v1: 'read', v2: 'read', v3: 'read', phon: '[riːd – red – red]', ru: 'читать' },
+            { id: 'sleep', cluster: 3, v1: 'sleep', v2: 'slept', v3: 'slept', phon: '[sliːp – slept – slept]', ru: 'спать' },
+            { id: 'sweep', cluster: 3, v1: 'sweep', v2: 'swept', v3: 'swept', phon: '[swiːp – swept – swept]', ru: 'подметать' },
+            { id: 'weep', cluster: 3, v1: 'weep', v2: 'wept', v3: 'wept', phon: '[wiːp – wept – wept]', ru: 'плакать' },
 
-            { id: 'grow', cluster: 4, v1: 'grow', v2: 'grew', v3: 'grown', phon: '[ɡroʊ – ɡruː – ɡroʊn]', ru: 'расти, выращивать' },
-            { id: 'throw', cluster: 4, v1: 'throw', v2: 'threw', v3: 'thrown', phon: '[θroʊ – θruː – θroʊn]', ru: 'бросать' },
-            { id: 'blow', cluster: 4, v1: 'blow', v2: 'blew', v3: 'blown', phon: '[bloʊ – bluː – bloʊn]', ru: 'дуть' },
-            { id: 'know', cluster: 4, v1: 'know', v2: 'knew', v3: 'known', phon: '[noʊ – nuː – noʊn]', ru: 'знать' },
-            { id: 'fly', cluster: 4, v1: 'fly', v2: 'flew', v3: 'flown', phon: '[flaɪ – fluː – floʊn]', ru: 'летать' },
-            { id: 'draw', cluster: 4, v1: 'draw', v2: 'drew', v3: 'drawn', phon: '[drɔː – druː – drɔːn]', ru: 'рисовать, тянуть' },
+            // КЛАСТЕР 4: Замена финала на глухой [-t] или звонкий [-d] (26 глаголов)
+            { id: 'bend', cluster: 4, v1: 'bend', v2: 'bent', v3: 'bent', phon: '[bend – bent – bent]', ru: 'гнуть, сгибать' },
+            { id: 'build', cluster: 4, v1: 'build', v2: 'built', v3: 'built', phon: '[bɪld – bɪlt – bɪlt]', ru: 'строить' },
+            { id: 'lend', cluster: 4, v1: 'lend', v2: 'lent', v3: 'lent', phon: '[lend – lent – lent]', ru: 'одалживать, давать взаймы' },
+            { id: 'send', cluster: 4, v1: 'send', v2: 'sent', v3: 'sent', phon: '[send – sent – sent]', ru: 'отправлять' },
+            { id: 'spend', cluster: 4, v1: 'spend', v2: 'spent', v3: 'spent', phon: '[spend – spent – spent]', ru: 'тратить, проводить время' },
+            { id: 'burn', cluster: 4, v1: 'burn', v2: 'burnt', v3: 'burnt', phon: '[bɜːrn – bɜːrnt – bɜːrnt]', ru: 'гореть, жечь' },
+            { id: 'learn', cluster: 4, v1: 'learn', v2: 'learnt', v3: 'learnt', phon: '[lɜːrn – lɜːrnt – lɜːrnt]', ru: 'учить, узнавать' },
+            { id: 'smell', cluster: 4, v1: 'smell', v2: 'smelt', v3: 'smelt', phon: '[smel – smelt – smelt]', ru: 'пахнуть, нюхать' },
+            { id: 'spell', cluster: 4, v1: 'spell', v2: 'spelt', v3: 'spelt', phon: '[spel – spelt – spelt]', ru: 'произносить по буквам' },
+            { id: 'spill', cluster: 4, v1: 'spill', v2: 'spilt', v3: 'spilt', phon: '[spɪl – spɪlt – spɪlt]', ru: 'проливать, рассыпать' },
+            { id: 'spoil', cluster: 4, v1: 'spoil', v2: 'spoilt', v3: 'spoilt', phon: '[spɔɪl – spɔɪlt – spɔɪlt]', ru: 'портить, баловать' },
+            { id: 'lose', cluster: 4, v1: 'lose', v2: 'lost', v3: 'lost', phon: '[luːz – lɔːst – lɔːst]', ru: 'терять, проигрывать' },
+            { id: 'shoot', cluster: 4, v1: 'shoot', v2: 'shot', v3: 'shot', phon: '[ʃuːt – ʃɑːt – ʃɑːt]', ru: 'стрелять, снимать видео' },
+            { id: 'light', cluster: 4, v1: 'light', v2: 'lit', v3: 'lit', phon: '[laɪt – lɪt – lɪt]', ru: 'зажигать, освещать' },
+            { id: 'slide', cluster: 4, v1: 'slide', v2: 'slid', v3: 'slid', phon: '[slaɪd – slɪd – slɪd]', ru: 'скользить' },
+            { id: 'hear', cluster: 4, v1: 'hear', v2: 'heard', v3: 'heard', phon: '[hɪr – hɜːrd – hɜːrd]', ru: 'слышать' },
+            { id: 'say', cluster: 4, v1: 'say', v2: 'said', v3: 'said', phon: '[seɪ – sed – sed]', ru: 'сказать' },
+            { id: 'pay', cluster: 4, v1: 'pay', v2: 'paid', v3: 'paid', phon: '[peɪ – peɪd – peɪd]', ru: 'платить' },
+            { id: 'lay', cluster: 4, v1: 'lay', v2: 'laid', v3: 'laid', phon: '[leɪ – leɪd – leɪd]', ru: 'класть, стелить' },
+            { id: 'make', cluster: 4, v1: 'make', v2: 'made', v3: 'made', phon: '[meɪk – meɪd – meɪd]', ru: 'делать, готовить' },
+            { id: 'have', cluster: 4, v1: 'have', v2: 'had', v3: 'had', phon: '[hæv – hæd – hæd]', ru: 'иметь' },
+            { id: 'hold', cluster: 4, v1: 'hold', v2: 'held', v3: 'held', phon: '[hoʊld – held – held]', ru: 'держать' },
+            { id: 'sell', cluster: 4, v1: 'sell', v2: 'sold', v3: 'sold', phon: '[sel – soʊld – soʊld]', ru: 'продавать' },
+            { id: 'tell', cluster: 4, v1: 'tell', v2: 'told', v3: 'told', phon: '[tel – toʊld – toʊld]', ru: 'рассказывать' },
+            { id: 'stand', cluster: 4, v1: 'stand', v2: 'stood', v3: 'stood', phon: '[stænd – stʊd – stʊd]', ru: 'стоять' },
+            { id: 'understand', cluster: 4, v1: 'understand', v2: 'understood', v3: 'understood', phon: '[ˌʌndərˈstænd – ˌʌndərˈstʊd]', ru: 'понимать' },
 
-            { id: 'keep', cluster: 5, v1: 'keep', v2: 'kept', v3: 'kept', phon: '[kiːp – kept – kept]', ru: 'хранить, держать' },
-            { id: 'sleep', cluster: 5, v1: 'sleep', v2: 'slept', v3: 'slept', phon: '[sliːp – slept – slept]', ru: 'спать' },
-            { id: 'feel', cluster: 5, v1: 'feel', v2: 'felt', v3: 'felt', phon: '[fiːl – felt – felt]', ru: 'чувствовать' },
-            { id: 'deal', cluster: 5, v1: 'deal', v2: 'dealt', v3: 'dealt', phon: '[diːl – delt – delt]', ru: 'иметь дело' },
-            { id: 'leave', cluster: 5, v1: 'leave', v2: 'left', v3: 'left', phon: '[liːv – left – left]', ru: 'уходить, оставлять' },
-            { id: 'meet', cluster: 5, v1: 'meet', v2: 'met', v3: 'met', phon: '[miːt – met – met]', ru: 'встречать' },
-            { id: 'mean', cluster: 5, v1: 'mean', v2: 'meant', v3: 'meant', phon: '[miːn – ment – ment]', ru: 'иметь в виду, значить' },
-            { id: 'dream', cluster: 5, v1: 'dream', v2: 'dreamt', v3: 'dreamt', phon: '[driːm – dremt – dremt]', ru: 'мечтать, видеть сон' },
-            { id: 'learn', cluster: 5, v1: 'learn', v2: 'learnt', v3: 'learnt', phon: '[lɜːrn – lɜːrnt – lɜːrnt]', ru: 'учить, узнавать' },
-            { id: 'burn', cluster: 5, v1: 'burn', v2: 'burnt', v3: 'burnt', phon: '[bɜːrn – bɜːrnt – bɜːrnt]', ru: 'гореть, жечь' },
+            // КЛАСТЕР 5: Окончание -ought / -aught с долгим звуком [ɔːt] (7 глаголов)
+            { id: 'bring', cluster: 5, v1: 'bring', v2: 'brought', v3: 'brought', phon: '[brɪŋ – brɔːt – brɔːt]', ru: 'приносить' },
+            { id: 'buy', cluster: 5, v1: 'buy', v2: 'bought', v3: 'bought', phon: '[baɪ – bɔːt – bɔːt]', ru: 'покупать' },
+            { id: 'catch', cluster: 5, v1: 'catch', v2: 'caught', v3: 'caught', phon: '[kætʃ – kɔːt – kɔːt]', ru: 'ловить, успевать' },
+            { id: 'fight', cluster: 5, v1: 'fight', v2: 'fought', v3: 'fought', phon: '[faɪt – fɔːt – fɔːt]', ru: 'драться, бороться' },
+            { id: 'seek', cluster: 5, v1: 'seek', v2: 'sought', v3: 'sought', phon: '[siːk – sɔːt – sɔːt]', ru: 'искать, стремиться' },
+            { id: 'teach', cluster: 5, v1: 'teach', v2: 'taught', v3: 'taught', phon: '[tiːtʃ – tɔːt – tɔːt]', ru: 'обучать, преподавать' },
+            { id: 'think', cluster: 5, v1: 'think', v2: 'thought', v3: 'thought', phon: '[θɪŋk – θɔːt – θɔːt]', ru: 'думать' },
 
-            { id: 'send', cluster: 6, v1: 'send', v2: 'sent', v3: 'sent', phon: '[send – sent – sent]', ru: 'отправлять' },
-            { id: 'spend', cluster: 6, v1: 'spend', v2: 'spent', v3: 'spent', phon: '[spend – spent – spent]', ru: 'тратить, проводить время' },
-            { id: 'lend', cluster: 6, v1: 'lend', v2: 'lent', v3: 'lent', phon: '[lend – lent – lent]', ru: 'одалживать' },
-            { id: 'bend', cluster: 6, v1: 'bend', v2: 'bent', v3: 'bent', phon: '[bend – bent – bent]', ru: 'гнуть, наклоняться' },
-            { id: 'build', cluster: 6, v1: 'build', v2: 'built', v3: 'built', phon: '[bɪld – bɪlt – bɪlt]', ru: 'строить' },
+            // КЛАСТЕР 6: Дифтонг [aɪ] переходит в [oʊ] или [aʊ] (5 глаголов)
+            { id: 'bind', cluster: 6, v1: 'bind', v2: 'bound', v3: 'bound', phon: '[baɪnd – baʊnd – baʊnd]', ru: 'связывать, переплетать' },
+            { id: 'find', cluster: 6, v1: 'find', v2: 'found', v3: 'found', phon: '[faɪnd – faʊnd – faʊnd]', ru: 'находить' },
+            { id: 'grind', cluster: 6, v1: 'grind', v2: 'ground', v3: 'ground', phon: '[ɡraɪnd – ɡraʊnd – ɡraʊnd]', ru: 'молоть, перемалывать' },
+            { id: 'wind', cluster: 6, v1: 'wind', v2: 'wound', v3: 'wound', phon: '[waɪnd – waʊnd – waʊnd]', ru: 'заводить часы, наматывать' },
+            { id: 'shine', cluster: 6, v1: 'shine', v2: 'shone', v3: 'shone', phon: '[ʃaɪn – ʃoʊn – ʃoʊn]', ru: 'светить, сиять' },
 
-            { id: 'break', cluster: 7, v1: 'break', v2: 'broke', v3: 'broken', phon: '[breɪk – broʊk – ˈbroʊkən]', ru: 'ломать' },
-            { id: 'wake', cluster: 7, v1: 'wake', v2: 'woke', v3: 'woken', phon: '[weɪk – woʊk – ˈwoʊkən]', ru: 'просыпаться, будить' },
-            { id: 'speak', cluster: 7, v1: 'speak', v2: 'spoke', v3: 'spoken', phon: '[spiːk – spoʊk – ˈspoʊkən]', ru: 'говорить' },
-            { id: 'steal', cluster: 7, v1: 'steal', v2: 'stole', v3: 'stolen', phon: '[stiːl – stoʊl – ˈstoʊlən]', ru: 'красть' },
+            // КЛАСТЕР 7: Третья форма на -en / -n (7А, 7Б, 7В, 7Г, 7Д) (37 глаголов)
+            { id: 'break', cluster: 7, v1: 'break', v2: 'broke', v3: 'broken', phon: '[breɪk – broʊk – ˈbroʊkən]', ru: 'ломать, разбивать' },
             { id: 'choose', cluster: 7, v1: 'choose', v2: 'chose', v3: 'chosen', phon: '[tʃuːz – tʃoʊz – ˈtʃoʊzən]', ru: 'выбирать' },
-            { id: 'freeze', cluster: 7, v1: 'freeze', v2: 'froze', v3: 'frozen', phon: '[friːz – froʊz – ˈfroʊzən]', ru: 'замерзать' },
+            { id: 'freeze', cluster: 7, v1: 'freeze', v2: 'froze', v3: 'frozen', phon: '[friːz – froʊz – ˈfroʊzən]', ru: 'замерзать, замораживать' },
+            { id: 'speak', cluster: 7, v1: 'speak', v2: 'spoke', v3: 'spoken', phon: '[spiːk – spoʊk – ˈspoʊkən]', ru: 'говорить, разговаривать' },
+            { id: 'steal', cluster: 7, v1: 'steal', v2: 'stole', v3: 'stolen', phon: '[stiːl – stoʊl – ˈstoʊlən]', ru: 'красть, воровать' },
+            { id: 'wake', cluster: 7, v1: 'wake', v2: 'woke', v3: 'woken', phon: '[weɪk – woʊk – ˈwoʊkən]', ru: 'просыпаться, будить' },
+            { id: 'weave', cluster: 7, v1: 'weave', v2: 'wove', v3: 'woven', phon: '[wiːv – woʊv – ˈwoʊvən]', ru: 'ткать, плести' },
             { id: 'drive', cluster: 7, v1: 'drive', v2: 'drove', v3: 'driven', phon: '[draɪv – droʊv – ˈdrɪvən]', ru: 'водить машину' },
             { id: 'ride', cluster: 7, v1: 'ride', v2: 'rode', v3: 'ridden', phon: '[raɪd – roʊd – ˈrɪdən]', ru: 'ездить верхом / на велосипеде' },
+            { id: 'rise', cluster: 7, v1: 'rise', v2: 'rose', v3: 'risen', phon: '[raɪz – roʊz – ˈrɪzən]', ru: 'подниматься, вставать' },
+            { id: 'strive', cluster: 7, v1: 'strive', v2: 'strove', v3: 'striven', phon: '[straɪv – stroʊv – ˈstrɪvən]', ru: 'стремиться, стараться' },
             { id: 'write', cluster: 7, v1: 'write', v2: 'wrote', v3: 'written', phon: '[raɪt – roʊt – ˈrɪtən]', ru: 'писать' },
-            { id: 'rise', cluster: 7, v1: 'rise', v2: 'rose', v3: 'risen', phon: '[raɪz – roʊz – ˈrɪzən]', ru: 'подниматься' },
+            { id: 'bite', cluster: 7, v1: 'bite', v2: 'bit', v3: 'bitten', phon: '[baɪt – bɪt – ˈbɪtən]', ru: 'кусать' },
+            { id: 'hide', cluster: 7, v1: 'hide', v2: 'hid', v3: 'hidden', phon: '[haɪd – hɪd – ˈhɪdən]', ru: 'прятать(ся)' },
+            { id: 'forbid', cluster: 7, v1: 'forbid', v2: 'forbade', v3: 'forbidden', phon: '[fərˈbɪd – fərˈbæd – fərˈbɪdən]', ru: 'запрещать' },
+            { id: 'blow', cluster: 7, v1: 'blow', v2: 'blew', v3: 'blown', phon: '[bloʊ – bluː – bloʊn]', ru: 'дуть, задувать' },
+            { id: 'draw', cluster: 7, v1: 'draw', v2: 'drew', v3: 'drawn', phon: '[drɔː – druː – drɔːn]', ru: 'рисовать, тащить' },
+            { id: 'fly', cluster: 7, v1: 'fly', v2: 'flew', v3: 'flown', phon: '[flaɪ – fluː – floʊn]', ru: 'летать' },
+            { id: 'grow', cluster: 7, v1: 'grow', v2: 'grew', v3: 'grown', phon: '[ɡroʊ – ɡruː – ɡroʊn]', ru: 'расти, выращивать' },
+            { id: 'know', cluster: 7, v1: 'know', v2: 'knew', v3: 'known', phon: '[noʊ – nuː – noʊn]', ru: 'знать' },
+            { id: 'throw', cluster: 7, v1: 'throw', v2: 'threw', v3: 'thrown', phon: '[θroʊ – θruː – θroʊn]', ru: 'бросать, выкидывать' },
+            { id: 'bear', cluster: 7, v1: 'bear', v2: 'bore', v3: 'born', phon: '[ber – bɔːr – bɔːrn]', ru: 'выносить, терпеть, рождать' },
+            { id: 'swear', cluster: 7, v1: 'swear', v2: 'swore', v3: 'sworn', phon: '[swer – swɔːr – swɔːrn]', ru: 'клясться, ругаться' },
+            { id: 'tear', cluster: 7, v1: 'tear', v2: 'tore', v3: 'torn', phon: '[ter – tɔːr – tɔːrn]', ru: 'рвать, разрывать' },
+            { id: 'wear', cluster: 7, v1: 'wear', v2: 'wore', v3: 'worn', phon: '[wer – wɔːr – wɔːrn]', ru: 'носить (одежду)' },
+            { id: 'eat', cluster: 7, v1: 'eat', v2: 'ate', v3: 'eaten', phon: '[iːt – eɪt – ˈiːtən]', ru: 'есть, кушать' },
+            { id: 'fall', cluster: 7, v1: 'fall', v2: 'fell', v3: 'fallen', phon: '[fɔːl – fel – ˈfɔːlən]', ru: 'падать' },
+            { id: 'forget', cluster: 7, v1: 'forget', v2: 'forgot', v3: 'forgotten', phon: '[fərˈɡet – fərˈɡɑːt – fərˈɡɑːtən]', ru: 'забывать' },
+            { id: 'forgive', cluster: 7, v1: 'forgive', v2: 'forgave', v3: 'forgiven', phon: '[fərˈɡɪv – fərˈɡeɪv – fərˈɡɪvən]', ru: 'прощать' },
+            { id: 'get', cluster: 7, v1: 'get', v2: 'got', v3: 'gotten', phon: '[ɡet – ɡɑːt – ˈɡɑːtən]', ru: 'получать, добираться' },
+            { id: 'give', cluster: 7, v1: 'give', v2: 'gave', v3: 'given', phon: '[ɡɪv – ɡeɪv – ˈɡɪvən]', ru: 'давать' },
+            { id: 'see', cluster: 7, v1: 'see', v2: 'saw', v3: 'seen', phon: '[siː – sɔː – siːn]', ru: 'видеть' },
+            { id: 'shake', cluster: 7, v1: 'shake', v2: 'shook', v3: 'shaken', phon: '[ʃeɪk – ʃʊk – ˈʃeɪkən]', ru: 'трясти, встряхивать' },
+            { id: 'show', cluster: 7, v1: 'show', v2: 'showed', v3: 'shown', phon: '[ʃoʊ – ʃoʊd – ʃoʊn]', ru: 'показывать' },
+            { id: 'take', cluster: 7, v1: 'take', v2: 'took', v3: 'taken', phon: '[teɪk – tʊk – ˈteɪkən]', ru: 'брать, взять' },
 
-            { id: 'get', cluster: 8, v1: 'get', v2: 'got', v3: 'gotten', phon: '[ɡet – ɡɑːt – ˈɡɑːtən]', ru: 'получать, добираться' },
-            { id: 'forget', cluster: 8, v1: 'forget', v2: 'forgot', v3: 'forgotten', phon: '[fərˈɡet – fərˈɡɑːt – fərˈɡɑːtən]', ru: 'забывать' },
-            { id: 'give', cluster: 8, v1: 'give', v2: 'gave', v3: 'given', phon: '[ɡɪv – ɡeɪv – ˈɡɪvən]', ru: 'давать' },
-            { id: 'forgive', cluster: 8, v1: 'forgive', v2: 'forgave', v3: 'forgiven', phon: '[fərˈɡɪv – fərˈɡeɪv – fərˈɡɪvən]', ru: 'прощать' },
-            { id: 'take', cluster: 8, v1: 'take', v2: 'took', v3: 'taken', phon: '[teɪk – tʊk – ˈteɪkən]', ru: 'брать' },
-            { id: 'shake', cluster: 8, v1: 'shake', v2: 'shook', v3: 'shaken', phon: '[ʃeɪk – ʃʊk – ˈʃeɪkən]', ru: 'трясти' },
-            { id: 'eat', cluster: 8, v1: 'eat', v2: 'ate', v3: 'eaten', phon: '[iːt – eɪt – ˈiːtən]', ru: 'есть, кушать' },
-            { id: 'fall', cluster: 8, v1: 'fall', v2: 'fell', v3: 'fallen', phon: '[fɔːl – fel – ˈfɔːlən]', ru: 'падать' },
-            { id: 'see', cluster: 8, v1: 'see', v2: 'saw', v3: 'seen', phon: '[siː – sɔː – siːn]', ru: 'видеть' },
-
-            { id: 'win', cluster: 9, v1: 'win', v2: 'won', v3: 'won', phon: '[wɪn – wʌn – wʌn]', ru: 'побеждать' },
-            { id: 'dig', cluster: 9, v1: 'dig', v2: 'dug', v3: 'dug', phon: '[dɪɡ – dʌɡ – dʌɡ]', ru: 'копать' },
-            { id: 'hang', cluster: 9, v1: 'hang', v2: 'hung', v3: 'hung', phon: '[hæŋ – hʌŋ – hʌŋ]', ru: 'вешать, висеть' },
-            { id: 'stick', cluster: 9, v1: 'stick', v2: 'stuck', v3: 'stuck', phon: '[stɪk – stʌk – stʌk]', ru: 'застревать, клеить' },
-            { id: 'strike', cluster: 9, v1: 'strike', v2: 'struck', v3: 'struck', phon: '[straɪk – strʌk – strʌk]', ru: 'ударять, бастовать' },
-
-            { id: 'find', cluster: 10, v1: 'find', v2: 'found', v3: 'found', phon: '[faɪnd – faʊnd – faʊnd]', ru: 'находить' },
-            { id: 'make', cluster: 10, v1: 'make', v2: 'made', v3: 'made', phon: '[meɪk – meɪd – meɪd]', ru: 'делать, создавать' },
-            { id: 'pay', cluster: 10, v1: 'pay', v2: 'paid', v3: 'paid', phon: '[peɪ – peɪd – peɪd]', ru: 'платить' },
-            { id: 'say', cluster: 10, v1: 'say', v2: 'said', v3: 'said', phon: '[seɪ – sed – sed]', ru: 'говорить' },
-            { id: 'lay', cluster: 10, v1: 'lay', v2: 'laid', v3: 'laid', phon: '[leɪ – leɪd – leɪd]', ru: 'класть, стелить' },
-
-            { id: 'sell', cluster: 11, v1: 'sell', v2: 'sold', v3: 'sold', phon: '[sel – soʊld – soʊld]', ru: 'продавать' },
-            { id: 'tell', cluster: 11, v1: 'tell', v2: 'told', v3: 'told', phon: '[tel – toʊld – toʊld]', ru: 'рассказывать' },
-            { id: 'hold', cluster: 11, v1: 'hold', v2: 'held', v3: 'held', phon: '[hoʊld – held – held]', ru: 'держать' },
-            { id: 'stand', cluster: 11, v1: 'stand', v2: 'stood', v3: 'stood', phon: '[stænd – stʊd – stʊd]', ru: 'стоять' },
-            { id: 'understand', cluster: 11, v1: 'understand', v2: 'understood', v3: 'understood', phon: '[ˌʌndərˈstænd – ˌʌndərˈstʊd]', ru: 'понимать' },
-            { id: 'hear', cluster: 11, v1: 'hear', v2: 'heard', v3: 'heard', phon: '[hɪr – hɜːrd – hɜːrd]', ru: 'слышать' },
-            { id: 'have', cluster: 11, v1: 'have', v2: 'had', v3: 'had', phon: '[hæv – hæd – hæd]', ru: 'иметь' },
-            { id: 'lose', cluster: 11, v1: 'lose', v2: 'lost', v3: 'lost', phon: '[luːz – lɔːst – lɔːst]', ru: 'терять' },
-            { id: 'shoot', cluster: 11, v1: 'shoot', v2: 'shot', v3: 'shot', phon: '[ʃuːt – ʃɑːt – ʃɑːt]', ru: 'стрелять' },
-            { id: 'sit', cluster: 11, v1: 'sit', v2: 'sat', v3: 'sat', phon: '[sɪt – sæt – sæt]', ru: 'сидеть' },
-
-            { id: 'be', cluster: 12, v1: 'be', v2: 'was/were', v3: 'been', phon: '[biː – wɑːz/wɜːr – biːn]', ru: 'быть' },
-            { id: 'do', cluster: 12, v1: 'do', v2: 'did', v3: 'done', phon: '[duː – dɪd – dʌn]', ru: 'делать' },
-            { id: 'go', cluster: 12, v1: 'go', v2: 'went', v3: 'gone', phon: '[ɡoʊ – went – ɡɔːn]', ru: 'идти, ехать' },
-            { id: 'come', cluster: 12, v1: 'come', v2: 'came', v3: 'come', phon: '[kʌm – keɪm – kʌm]', ru: 'приходить' },
-            { id: 'become', cluster: 12, v1: 'become', v2: 'became', v3: 'become', phon: '[bɪˈkʌm – bɪˈkeɪm – bɪˈkʌm]', ru: 'становиться' },
-            { id: 'wear', cluster: 12, v1: 'wear', v2: 'wore', v3: 'worn', phon: '[wer – wɔːr – wɔːrn]', ru: 'носить одежду' },
-            { id: 'tear', cluster: 12, v1: 'tear', v2: 'tore', v3: 'torn', phon: '[ter – tɔːr – tɔːrn]', ru: 'рвать' },
-            { id: 'hide', cluster: 12, v1: 'hide', v2: 'hid', v3: 'hidden', phon: '[haɪd – hɪd – ˈhɪdən]', ru: 'прятать' },
-            { id: 'bite', cluster: 12, v1: 'bite', v2: 'bit', v3: 'bitten', phon: '[baɪt – bɪt – ˈbɪtən]', ru: 'кусать' },
-            { id: 'show', cluster: 12, v1: 'show', v2: 'showed', v3: 'shown', phon: '[ʃoʊ – ʃoʊd – ʃoʊn]', ru: 'показывать' }
+            // КЛАСТЕР 8: Уникальные и «бумеранговые» глаголы (7 глаголов)
+            { id: 'come', cluster: 8, v1: 'come', v2: 'came', v3: 'come', phon: '[kʌm – keɪm – kʌm]', ru: 'приходить, приезжать' },
+            { id: 'become', cluster: 8, v1: 'become', v2: 'became', v3: 'become', phon: '[bɪˈkʌm – bɪˈkeɪm – bɪˈkʌm]', ru: 'становиться' },
+            { id: 'run', cluster: 8, v1: 'run', v2: 'ran', v3: 'run', phon: '[rʌn – ræn – rʌn]', ru: 'бегать, управлять' },
+            { id: 'be', cluster: 8, v1: 'be', v2: 'was/were', v3: 'been', phon: '[biː – wɑːz/wɜːr – bɪn]', ru: 'быть, находиться' },
+            { id: 'do', cluster: 8, v1: 'do', v2: 'did', v3: 'done', phon: '[duː – dɪd – dʌn]', ru: 'делать, выполнять' },
+            { id: 'go', cluster: 8, v1: 'go', v2: 'went', v3: 'gone', phon: '[ɡoʊ – went – ɡɔːn]', ru: 'идти, ехать' },
+            { id: 'lie', cluster: 8, v1: 'lie', v2: 'lay', v3: 'lain', phon: '[laɪ – leɪ – leɪn]', ru: 'лежать' }
         ];
 
         const PHONETIC_BRIDGE_ORDER = [
-            'cut', 'shut', 'put', 'let', 'set', 'hit', 'sit', 'fit', 'quit',
-            'send', 'spend', 'lend', 'bend', 'build',
-            'hold', 'tell', 'sell',
-            'feel', 'deal', 'keep', 'sleep', 'leave', 'meet', 'mean', 'dream', 'read', 'spread', 'say', 'pay', 'lay', 'make',
-            'learn', 'burn', 'hurt', 'hear',
-            'bring', 'ring', 'sing', 'drink', 'think', 'swim', 'begin', 'win', 'run', 'come', 'become',
-            'buy', 'fight', 'catch', 'teach', 'cost', 'lose', 'shoot',
-            'grow', 'throw', 'blow', 'know', 'fly', 'draw', 'show', 'go',
-            'break', 'wake', 'speak', 'steal', 'choose', 'freeze', 'drive', 'ride', 'write', 'rise',
-            'get', 'forget', 'give', 'forgive', 'take', 'shake', 'eat', 'fall', 'see',
-            'dig', 'hang', 'stick', 'strike', 'find', 'stand', 'understand', 'have',
-            'wear', 'tear', 'hide', 'bite', 'do', 'be'
+            'bet', 'let', 'set', 'upset', 'cut', 'shut', 'put', 'hit', 'fit', 'quit', 'split', 'rid', 'cost', 'cast', 'burst', 'hurt', 'spread',
+            'bend', 'lend', 'send', 'spend', 'build', 'hold', 'tell', 'sell',
+            'bleed', 'breed', 'feed', 'lead', 'read', 'creep', 'keep', 'sleep', 'sweep', 'weep', 'deal', 'feel', 'kneel', 'lean', 'leap', 'mean', 'dream', 'meet', 'leave', 'flee',
+            'learn', 'burn', 'smell', 'spell', 'spill', 'spoil', 'lose', 'shoot', 'light', 'slide', 'hear', 'say', 'pay', 'lay', 'make', 'have', 'stand', 'understand',
+            'bring', 'buy', 'catch', 'fight', 'seek', 'teach', 'think',
+            'begin', 'drink', 'ring', 'shrink', 'sing', 'sink', 'spring', 'swim', 'dig', 'hang', 'spin', 'stick', 'sting', 'strike', 'swing', 'win',
+            'bind', 'find', 'grind', 'wind', 'shine',
+            'break', 'choose', 'freeze', 'speak', 'steal', 'wake', 'weave', 'drive', 'ride', 'rise', 'strive', 'write', 'bite', 'hide', 'forbid',
+            'blow', 'draw', 'fly', 'grow', 'know', 'throw', 'bear', 'swear', 'tear', 'wear', 'eat', 'fall', 'forget', 'forgive', 'get', 'give', 'see', 'shake', 'show', 'take',
+            'come', 'become', 'run', 'be', 'do', 'go', 'lie'
         ];
 
         function getOrderedBridgeVerbs() {
@@ -2292,103 +2394,157 @@
         ];
 
         /* =========================================================================
-         * 5.1. СЕМАНТИЧЕСКИЙ КОНТЕКСТ ДЛЯ ВСЕХ 94 ГЛАГОЛОВ (ГЕНЕРАТОР ПРИМЕРОВ)
+         * 5.1. СЕМАНТИЧЕСКИЙ КОНТЕКСТ ДЛЯ ВСЕХ 136 ГЛАГОЛОВ (ГЕНЕРАТОР ПРИМЕРОВ)
          * ========================================================================= */
         const VERB_FRAMES = {
-            cut: { obj: 'the bread', ruObj: 'хлеб', s: 'He', ruS: 'Он', ruV2: 'отрезал', ruNeg: 'не отрезал', wh: 'How', ruWh: 'Как', noun: 'finger', ruNoun: 'порезанный палец' },
-            shut: { obj: 'the door', ruObj: 'дверь', s: 'She', ruS: 'Она', ruV2: 'закрыла', ruNeg: 'не закрыла', wh: 'Why', ruWh: 'Почему', noun: 'window', ruNoun: 'закрытое окно' },
-            put: { obj: 'the keys on the table', ruObj: 'ключи на стол', s: 'He', ruS: 'Он', ruV2: 'положил', ruNeg: 'не положил', wh: 'Where', ruWh: 'Куда', noun: 'book', ruNoun: 'отложенная книга' },
-            let: { obj: 'him go home', ruObj: 'его домой', s: 'They', ruS: 'Они', ruV2: 'отпустили', ruNeg: 'не отпустили', wh: 'Why', ruWh: 'Почему' },
-            set: { obj: 'the alarm for seven', ruObj: 'будильник на семь', s: 'She', ruS: 'Она', ruV2: 'поставила', ruNeg: 'не поставила', wh: 'When', ruWh: 'На сколько', noun: 'goal', ruNoun: 'поставленная цель' },
-            hit: { obj: 'the ball hard', ruObj: 'по мячу сильно', s: 'He', ruS: 'Он', ruV2: 'ударил', ruNeg: 'не ударил', wh: 'How', ruWh: 'Как' },
-            fit: { obj: 'into the box', ruObj: 'в коробку', s: 'It', ruS: 'Оно', ruV2: 'поместилось', ruNeg: 'не поместилось', wh: 'How', ruWh: 'Как' },
-            quit: { obj: 'his old job', ruObj: 'старую работу', s: 'He', ruS: 'Он', ruV2: 'бросил', ruNeg: 'не бросил', wh: 'Why', ruWh: 'Почему' },
-            hurt: { obj: 'his leg yesterday', ruObj: 'ногу вчера', s: 'He', ruS: 'Он', ruV2: 'ушиб', ruNeg: 'не ушиб', wh: 'How', ruWh: 'Как' },
+            // Кластер 1
+            bet: { obj: 'ten dollars on the game', ruObj: 'десять долларов на игру', s: 'He', ruS: 'Он', ruV2: 'поставил', ruNeg: 'не поставил', wh: 'How much', ruWh: 'Сколько' },
+            burst: { obj: 'into the room', ruObj: 'в комнату', s: 'He', ruS: 'Он', ruV2: 'ворвался', ruNeg: 'не ворвался', wh: 'When', ruWh: 'Когда' },
+            cast: { obj: 'a shadow on the wall', ruObj: 'тень на стену', s: 'The lamp', ruS: 'Лампа', ruV2: 'отбросила', ruNeg: 'не отбросила', wh: 'Where', ruWh: 'Куда' },
             cost: { obj: 'too much money', ruObj: 'слишком дорого', s: 'It', ruS: 'Это', ruV2: 'стоило', ruNeg: 'не стоило', wh: 'How much', ruWh: 'Сколько' },
+            cut: { obj: 'the bread', ruObj: 'хлеб', s: 'He', ruS: 'Он', ruV2: 'отрезал', ruNeg: 'не отрезал', wh: 'How', ruWh: 'Как', noun: 'finger', ruNoun: 'порезанный палец' },
+            fit: { obj: 'into the box', ruObj: 'в коробку', s: 'It', ruS: 'Оно', ruV2: 'поместилось', ruNeg: 'не поместилось', wh: 'How', ruWh: 'Как' },
+            hit: { obj: 'the ball hard', ruObj: 'по мячу сильно', s: 'He', ruS: 'Он', ruV2: 'ударил', ruNeg: 'не ударил', wh: 'How', ruWh: 'Как' },
+            hurt: { obj: 'his leg yesterday', ruObj: 'ногу вчера', s: 'He', ruS: 'Он', ruV2: 'ушиб', ruNeg: 'не ушиб', wh: 'How', ruWh: 'Как' },
+            let: { obj: 'him go home', ruObj: 'его домой', s: 'They', ruS: 'Они', ruV2: 'отпустили', ruNeg: 'не отпустили', wh: 'Why', ruWh: 'Почему' },
+            put: { obj: 'the keys on the table', ruObj: 'ключи на стол', s: 'He', ruS: 'Он', ruV2: 'положил', ruNeg: 'не положил', wh: 'Where', ruWh: 'Куда', noun: 'book', ruNoun: 'отложенная книга' },
+            quit: { obj: 'his old job', ruObj: 'старую работу', s: 'He', ruS: 'Он', ruV2: 'бросил', ruNeg: 'не бросил', wh: 'Why', ruWh: 'Почему' },
+            rid: { obj: 'the house of mice', ruObj: 'дом от мышей', s: 'They', ruS: 'Они', ruV2: 'избавили', ruNeg: 'не избавили', wh: 'How', ruWh: 'Как' },
+            set: { obj: 'the alarm for seven', ruObj: 'будильник на семь', s: 'She', ruS: 'Она', ruV2: 'поставила', ruNeg: 'не поставила', wh: 'When', ruWh: 'На сколько', noun: 'goal', ruNoun: 'поставленная цель' },
+            shut: { obj: 'the door', ruObj: 'дверь', s: 'She', ruS: 'Она', ruV2: 'закрыла', ruNeg: 'не закрыла', wh: 'Why', ruWh: 'Почему', noun: 'window', ruNoun: 'закрытое окно' },
+            split: { obj: 'the bill in half', ruObj: 'счёт пополам', s: 'We', ruS: 'Мы', ruV2: 'разделили', ruNeg: 'не разделили', wh: 'How', ruWh: 'Как', noun: 'log', ruNoun: 'расколотое полено' },
             spread: { obj: 'the butter on bread', ruObj: 'масло на хлеб', s: 'She', ruS: 'Она', ruV2: 'намазала', ruNeg: 'не намазала', wh: 'Where', ruWh: 'Куда' },
-            read: { obj: 'this book last month', ruObj: 'эту книгу в прошлом месяце', s: 'I', ruS: 'Я', ruV2: 'прочитал', ruNeg: 'не прочитал', wh: 'When', ruWh: 'Когда', noun: 'message', ruNoun: 'прочитанное сообщение' },
-            bring: { obj: 'fresh coffee', ruObj: 'свежий кофе', s: 'She', ruS: 'Она', ruV2: 'принесла', ruNeg: 'не принесла', wh: 'What', ruWh: 'Что' },
-            buy: { obj: 'a new phone', ruObj: 'новый телефон', s: 'He', ruS: 'Он', ruV2: 'купил', ruNeg: 'не купил', wh: 'Where', ruWh: 'Где', noun: 'ticket', ruNoun: 'купленный билет' },
-            fight: { obj: 'for their rights', ruObj: 'за свои права', s: 'They', ruS: 'Они', ruV2: 'боролись', ruNeg: 'не боролись', wh: 'Why', ruWh: 'За что' },
-            think: { obj: 'about your offer', ruObj: 'о твоём предложении', s: 'We', ruS: 'Мы', ruV2: 'подумали', ruNeg: 'не подумали', wh: 'Why', ruWh: 'Почему' },
-            teach: { obj: 'English at school', ruObj: 'английский в школе', s: 'She', ruS: 'Она', ruV2: 'преподавала', ruNeg: 'не преподавала', wh: 'Where', ruWh: 'Где' },
-            catch: { obj: 'the morning train', ruObj: 'утренний поезд', s: 'We', ruS: 'Мы', ruV2: 'успели на', ruNeg: 'не успели на', wh: 'Which', ruWh: 'На какой' },
-            ring: { obj: 'the doorbell twice', ruObj: 'в дверь дважды', s: 'He', ruS: 'Он', ruV2: 'позвонил', ruNeg: 'не позвонил', wh: 'When', ruWh: 'Когда' },
-            sing: { obj: 'a beautiful song', ruObj: 'красивую песню', s: 'She', ruS: 'Она', ruV2: 'спела', ruNeg: 'не спела', wh: 'What', ruWh: 'Что' },
-            drink: { obj: 'green tea', ruObj: 'зелёный чай', s: 'He', ruS: 'Он', ruV2: 'выпил', ruNeg: 'не выпил', wh: 'What', ruWh: 'Что' },
-            swim: { obj: 'in the sea', ruObj: 'в море', s: 'They', ruS: 'Они', ruV2: 'плавали', ruNeg: 'не плавали', wh: 'Where', ruWh: 'Где' },
+            upset: { obj: 'his mother with the news', ruObj: 'маму этой новостью', s: 'He', ruS: 'Он', ruV2: 'расстроил', ruNeg: 'не расстроил', wh: 'Why', ruWh: 'Почему' },
+
+            // Кластер 2
             begin: { obj: 'the meeting on time', ruObj: 'встречу вовремя', s: 'We', ruS: 'Мы', ruV2: 'начали', ruNeg: 'не начали', wh: 'When', ruWh: 'Когда' },
-            run: { obj: 'five kilometers', ruObj: 'пять километров', s: 'She', ruS: 'Она', ruV2: 'пробежала', ruNeg: 'не пробежала', wh: 'How far', ruWh: 'Сколько' },
-            grow: { obj: 'tomatoes in the garden', ruObj: 'помидоры в саду', s: 'They', ruS: 'Они', ruV2: 'вырастили', ruNeg: 'не вырастили', wh: 'Where', ruWh: 'Где', noun: 'tree', ruNoun: 'выросшее дерево' },
-            throw: { obj: 'the old papers away', ruObj: 'старые бумаги', s: 'He', ruS: 'Он', ruV2: 'выбросил', ruNeg: 'не выбросил', wh: 'Why', ruWh: 'Зачем' },
-            blow: { obj: 'out the candles', ruObj: 'свечи', s: 'She', ruS: 'Она', ruV2: 'задула', ruNeg: 'не задула', wh: 'When', ruWh: 'Когда' },
-            know: { obj: 'the right answer', ruObj: 'правильный ответ', s: 'He', ruS: 'Он', ruV2: 'знал', ruNeg: 'не знал', wh: 'How', ruWh: 'Откуда' },
-            fly: { obj: 'to Paris last spring', ruObj: 'в Париж прошлой весной', s: 'We', ruS: 'Мы', ruV2: 'летали', ruNeg: 'не летали', wh: 'Where', ruWh: 'Куда' },
-            draw: { obj: 'a map for us', ruObj: 'карту для нас', s: 'She', ruS: 'Она', ruV2: 'нарисовала', ruNeg: 'не нарисовала', wh: 'What', ruWh: 'Что', noun: 'picture', ruNoun: 'нарисованная картина' },
-            keep: { obj: 'the receipt in his bag', ruObj: 'чек в сумке', s: 'He', ruS: 'Он', ruV2: 'сохранил', ruNeg: 'не сохранил', wh: 'Where', ruWh: 'Где' },
-            sleep: { obj: 'eight hours last night', ruObj: 'восемь часов прошлой ночью', s: 'I', ruS: 'Я', ruV2: 'проспал', ruNeg: 'не проспал', wh: 'How long', ruWh: 'Сколько' },
-            feel: { obj: 'much better today', ruObj: 'себя намного лучше', s: 'She', ruS: 'Она', ruV2: 'почувствовала', ruNeg: 'не почувствовала', wh: 'How', ruWh: 'Как' },
-            deal: { obj: 'with this problem', ruObj: 'с этой проблемой', s: 'We', ruS: 'Мы', ruV2: 'разобрались', ruNeg: 'не разобрались', wh: 'How', ruWh: 'Как' },
-            leave: { obj: 'the office early', ruObj: 'из офиса рано', s: 'He', ruS: 'Он', ruV2: 'ушёл', ruNeg: 'не ушёл', wh: 'When', ruWh: 'Когда' },
-            meet: { obj: 'our clients at the cafe', ruObj: 'клиентов в кафе', s: 'We', ruS: 'Мы', ruV2: 'встретили', ruNeg: 'не встретили', wh: 'Where', ruWh: 'Где' },
-            mean: { obj: 'something else', ruObj: 'кое-что другое', s: 'She', ruS: 'Она', ruV2: 'имела в виду', ruNeg: 'не имела в виду', wh: 'What', ruWh: 'Что' },
-            dream: { obj: 'about a vacation', ruObj: 'об отпуске', s: 'I', ruS: 'Я', ruV2: 'мечтал', ruNeg: 'не мечтал', wh: 'What', ruWh: 'О чём' },
-            learn: { obj: 'ten new words', ruObj: 'десять новых слов', s: 'She', ruS: 'Она', ruV2: 'выучила', ruNeg: 'не выучила', wh: 'How many', ruWh: 'Сколько' },
-            burn: { obj: 'the old letters', ruObj: 'старые письма', s: 'He', ruS: 'Он', ruV2: 'сжёг', ruNeg: 'не сжёг', wh: 'Why', ruWh: 'Зачем', noun: 'toast', ruNoun: 'сгоревший тост' },
-            send: { obj: 'the report by email', ruObj: 'отчёт по почте', s: 'She', ruS: 'Она', ruV2: 'отправила', ruNeg: 'не отправила', wh: 'When', ruWh: 'Когда', noun: 'parcel', ruNoun: 'отправленная посылка' },
-            spend: { obj: 'the weekend at home', ruObj: 'выходные дома', s: 'We', ruS: 'Мы', ruV2: 'провели', ruNeg: 'не провели', wh: 'Where', ruWh: 'Где' },
-            lend: { obj: 'me some money', ruObj: 'мне немного денег', s: 'He', ruS: 'Он', ruV2: 'одолжил', ruNeg: 'не одолжил', wh: 'How much', ruWh: 'Сколько' },
-            bend: { obj: 'the metal wire', ruObj: 'металлическую проволоку', s: 'He', ruS: 'Он', ruV2: 'согнул', ruNeg: 'не согнул', wh: 'How', ruWh: 'Как' },
-            build: { obj: 'a small wooden house', ruObj: 'небольшой деревянный дом', s: 'They', ruS: 'Они', ruV2: 'построили', ruNeg: 'не построили', wh: 'Where', ruWh: 'Где', noun: 'bridge', ruNoun: 'построенный мост' },
-            break: { obj: 'the glass cup', ruObj: 'стеклянную чашку', s: 'He', ruS: 'Он', ruV2: 'разбил', ruNeg: 'не разбил', wh: 'How', ruWh: 'Как', noun: 'screen', ruNoun: 'разбитый экран' },
-            wake: { obj: 'up at six oclock', ruObj: 'в шесть часов', s: 'She', ruS: 'Она', ruV2: 'проснулась', ruNeg: 'не проснулась', wh: 'When', ruWh: 'Когда' },
-            speak: { obj: 'to the manager', ruObj: 'с менеджером', s: 'I', ruS: 'Я', ruV2: 'поговорил', ruNeg: 'не поговорил', wh: 'When', ruWh: 'Когда' },
-            steal: { obj: 'the wallet from the bag', ruObj: 'кошелёк из сумки', s: 'Someone', ruS: 'Кто-то', ruV2: 'украл', ruNeg: 'не украл', wh: 'When', ruWh: 'Когда', noun: 'phone', ruNoun: 'украденный телефон' },
-            choose: { obj: 'the blue jacket', ruObj: 'синюю куртку', s: 'She', ruS: 'Она', ruV2: 'выбрала', ruNeg: 'не выбрала', wh: 'Which', ruWh: 'Какую', noun: 'path', ruNoun: 'выбранный путь' },
-            freeze: { obj: 'the fresh berries', ruObj: 'свежие ягоды', s: 'She', ruS: 'Она', ruV2: 'заморозила', ruNeg: 'не заморозила', wh: 'Why', ruWh: 'Зачем', noun: 'lake', ruNoun: 'замёрзшее озеро' },
-            drive: { obj: 'to the airport', ruObj: 'в аэропорт', s: 'He', ruS: 'Он', ruV2: 'поехал на машине', ruNeg: 'не поехал на машине', wh: 'When', ruWh: 'Когда' },
-            ride: { obj: 'a bike in the park', ruObj: 'на велосипеде в парке', s: 'They', ruS: 'Они', ruV2: 'катались', ruNeg: 'не катались', wh: 'Where', ruWh: 'Где' },
-            write: { obj: 'a short note', ruObj: 'короткую записку', s: 'She', ruS: 'Она', ruV2: 'написала', ruNeg: 'не написала', wh: 'What', ruWh: 'Что', noun: 'story', ruNoun: 'написанная история' },
-            rise: { obj: 'early in the morning', ruObj: 'рано утром', s: 'The sun', ruS: 'Солнце', ruV2: 'взошло', ruNeg: 'не взошло', wh: 'When', ruWh: 'Когда' },
-            get: { obj: 'a good message', ruObj: 'хорошее сообщение', s: 'I', ruS: 'Я', ruV2: 'получил', ruNeg: 'не получил', wh: 'When', ruWh: 'Когда' },
-            forget: { obj: 'his umbrella at home', ruObj: 'зонт дома', s: 'He', ruS: 'Он', ruV2: 'забыл', ruNeg: 'не забыл', wh: 'Where', ruWh: 'Где', noun: 'key', ruNoun: 'забытый ключ' },
-            give: { obj: 'me good advice', ruObj: 'мне хороший совет', s: 'She', ruS: 'Она', ruV2: 'дала', ruNeg: 'не дала', wh: 'What', ruWh: 'Что' },
-            forgive: { obj: 'his silly mistake', ruObj: 'его глупую ошибку', s: 'She', ruS: 'Она', ruV2: 'простила', ruNeg: 'не простила', wh: 'Why', ruWh: 'Почему' },
-            take: { obj: 'a taxi to work', ruObj: 'такси на работу', s: 'He', ruS: 'Он', ruV2: 'взял', ruNeg: 'не взял', wh: 'Why', ruWh: 'Почему' },
-            shake: { obj: 'the bottle well', ruObj: 'бутылку хорошо', s: 'He', ruS: 'Он', ruV2: 'встряхнул', ruNeg: 'не встряхнул', wh: 'Why', ruWh: 'Зачем' },
-            eat: { obj: 'breakfast at eight', ruObj: 'завтрак в восемь', s: 'We', ruS: 'Мы', ruV2: 'съели', ruNeg: 'не съели', wh: 'When', ruWh: 'Когда' },
-            fall: { obj: 'on the wet floor', ruObj: 'на мокром полу', s: 'He', ruS: 'Он', ruV2: 'упал', ruNeg: 'не упал', wh: 'Where', ruWh: 'Где', noun: 'leaf', ruNoun: 'упавший лист' },
-            see: { obj: 'your friend yesterday', ruObj: 'твоего друга вчера', s: 'I', ruS: 'Я', ruV2: 'видел', ruNeg: 'не видел', wh: 'Where', ruWh: 'Где' },
-            win: { obj: 'the first prize', ruObj: 'первый приз', s: 'She', ruS: 'Она', ruV2: 'выиграла', ruNeg: 'не выиграла', wh: 'What', ruWh: 'Что' },
+            drink: { obj: 'green tea', ruObj: 'зелёный чай', s: 'He', ruS: 'Он', ruV2: 'выпил', ruNeg: 'не выпил', wh: 'What', ruWh: 'Что' },
+            ring: { obj: 'the doorbell twice', ruObj: 'в дверь дважды', s: 'He', ruS: 'Он', ruV2: 'позвонил', ruNeg: 'не позвонил', wh: 'When', ruWh: 'Когда' },
+            shrink: { obj: 'after the hot wash', ruObj: 'после горячей стирки', s: 'The sweater', ruS: 'Свитер', ruV2: 'сел', ruNeg: 'не сел', wh: 'Why', ruWh: 'Почему', noun: 'shirt', ruNoun: 'севшая рубашка' },
+            sing: { obj: 'a beautiful song', ruObj: 'красивую песню', s: 'She', ruS: 'Она', ruV2: 'спела', ruNeg: 'не спела', wh: 'What', ruWh: 'Что' },
+            sink: { obj: 'to the bottom', ruObj: 'на дно', s: 'The stone', ruS: 'Камень', ruV2: 'утонул', ruNeg: 'не утонул', wh: 'Where', ruWh: 'Куда', noun: 'ship', ruNoun: 'затонувший корабль' },
+            spring: { obj: 'out of bed early', ruObj: 'с кровати рано', s: 'He', ruS: 'Он', ruV2: 'вскочил', ruNeg: 'не вскочил', wh: 'When', ruWh: 'Когда' },
+            swim: { obj: 'in the sea', ruObj: 'в море', s: 'They', ruS: 'Они', ruV2: 'плавали', ruNeg: 'не плавали', wh: 'Where', ruWh: 'Где' },
             dig: { obj: 'a hole in the yard', ruObj: 'яму во дворе', s: 'They', ruS: 'Они', ruV2: 'выкопали', ruNeg: 'не выкопали', wh: 'Where', ruWh: 'Где' },
             hang: { obj: 'his coat in the hall', ruObj: 'пальто в прихожей', s: 'He', ruS: 'Он', ruV2: 'повесил', ruNeg: 'не повесил', wh: 'Where', ruWh: 'Куда' },
+            spin: { obj: 'the wheel fast', ruObj: 'колесо быстро', s: 'He', ruS: 'Он', ruV2: 'раскрутил', ruNeg: 'не раскрутил', wh: 'How', ruWh: 'Как' },
             stick: { obj: 'a note on the fridge', ruObj: 'записку на холодильник', s: 'She', ruS: 'Она', ruV2: 'приклеила', ruNeg: 'не приклеила', wh: 'Where', ruWh: 'Куда' },
+            sting: { obj: 'his hand in the garden', ruObj: 'его руку в саду', s: 'A bee', ruS: 'Пчела', ruV2: 'ужалила', ruNeg: 'не ужалила', wh: 'Where', ruWh: 'Куда' },
             strike: { obj: 'the ball into the net', ruObj: 'мяч в сетку', s: 'He', ruS: 'Он', ruV2: 'пробил', ruNeg: 'не пробил', wh: 'How', ruWh: 'Как' },
-            find: { obj: 'the lost passport', ruObj: 'потерянный паспорт', s: 'She', ruS: 'Она', ruV2: 'нашла', ruNeg: 'не нашла', wh: 'Where', ruWh: 'Где' },
-            make: { obj: 'a cup of coffee', ruObj: 'чашку кофе', s: 'He', ruS: 'Он', ruV2: 'сделал', ruNeg: 'не сделал', wh: 'When', ruWh: 'Когда', noun: 'cake', ruNoun: 'приготовленный торт' },
-            pay: { obj: 'for the dinner', ruObj: 'за ужин', s: 'He', ruS: 'Он', ruV2: 'заплатил', ruNeg: 'не заплатил', wh: 'How much', ruWh: 'Сколько' },
-            say: { obj: 'goodbye to everyone', ruObj: 'всем до свидания', s: 'She', ruS: 'Она', ruV2: 'сказала', ruNeg: 'не сказала', wh: 'What', ruWh: 'Что' },
-            lay: { obj: 'the baby on the bed', ruObj: 'малыша на кровать', s: 'She', ruS: 'Она', ruV2: 'положила', ruNeg: 'не положила', wh: 'Where', ruWh: 'Куда' },
-            sell: { obj: 'their old car', ruObj: 'свою старую машину', s: 'They', ruS: 'Они', ruV2: 'продали', ruNeg: 'не продали', wh: 'When', ruWh: 'Когда' },
-            tell: { obj: 'us the whole story', ruObj: 'нам всю историю', s: 'He', ruS: 'Он', ruV2: 'рассказал', ruNeg: 'не рассказал', wh: 'Why', ruWh: 'Почему' },
-            hold: { obj: 'the heavy door open', ruObj: 'тяжёлую дверь открытой', s: 'He', ruS: 'Он', ruV2: 'подержал', ruNeg: 'не подержал', wh: 'Why', ruWh: 'Зачем' },
-            stand: { obj: 'near the entrance', ruObj: 'у входа', s: 'We', ruS: 'Мы', ruV2: 'стояли', ruNeg: 'не стояли', wh: 'Where', ruWh: 'Где' },
-            understand: { obj: 'the new rule', ruObj: 'новое правило', s: 'They', ruS: 'Они', ruV2: 'поняли', ruNeg: 'не поняли', wh: 'How', ruWh: 'Как' },
-            hear: { obj: 'a strange noise', ruObj: 'странный шум', s: 'I', ruS: 'Я', ruV2: 'услышал', ruNeg: 'не услышал', wh: 'When', ruWh: 'Когда' },
-            have: { obj: 'lunch at noon', ruObj: 'обед в полдень', s: 'We', ruS: 'Мы', ruV2: 'пообедали', ruNeg: 'не пообедали', wh: 'Where', ruWh: 'Где' },
+            swing: { obj: 'the bat with force', ruObj: 'битой с силой', s: 'He', ruS: 'Он', ruV2: 'размахнулся', ruNeg: 'не размахнулся', wh: 'How', ruWh: 'Как' },
+            win: { obj: 'the first prize', ruObj: 'первый приз', s: 'She', ruS: 'Она', ruV2: 'выиграла', ruNeg: 'не выиграла', wh: 'What', ruWh: 'Что' },
+
+            // Кластер 3
+            bleed: { obj: 'for a few minutes', ruObj: 'несколько минут', s: 'The cut', ruS: 'Порез', ruV2: 'кровоточил', ruNeg: 'не кровоточил', wh: 'How long', ruWh: 'Как долго' },
+            breed: { obj: 'horses on the farm', ruObj: 'лошадей на ферме', s: 'They', ruS: 'Они', ruV2: 'разводили', ruNeg: 'не разводили', wh: 'Where', ruWh: 'Где' },
+            creep: { obj: 'quietly up the stairs', ruObj: 'тихо вверх по лестнице', s: 'The cat', ruS: 'Кот', ruV2: 'прокрался', ruNeg: 'не прокрался', wh: 'Where', ruWh: 'Куда' },
+            deal: { obj: 'with this problem', ruObj: 'с этой проблемой', s: 'We', ruS: 'Мы', ruV2: 'разобрались', ruNeg: 'не разобрались', wh: 'How', ruWh: 'Как' },
+            dream: { obj: 'about a vacation', ruObj: 'об отпуске', s: 'I', ruS: 'Я', ruV2: 'мечтал', ruNeg: 'не мечтал', wh: 'What', ruWh: 'О чём' },
+            feed: { obj: 'the dog in the morning', ruObj: 'собаку утром', s: 'She', ruS: 'Она', ruV2: 'покормила', ruNeg: 'не покормила', wh: 'When', ruWh: 'Когда' },
+            feel: { obj: 'much better today', ruObj: 'себя намного лучше', s: 'She', ruS: 'Она', ruV2: 'почувствовала', ruNeg: 'не почувствовала', wh: 'How', ruWh: 'Как' },
+            flee: { obj: 'from the city', ruObj: 'из города', s: 'They', ruS: 'Они', ruV2: 'сбежали', ruNeg: 'не сбежали', wh: 'Where', ruWh: 'Откуда' },
+            keep: { obj: 'the receipt in his bag', ruObj: 'чек в сумке', s: 'He', ruS: 'Он', ruV2: 'сохранил', ruNeg: 'не сохранил', wh: 'Where', ruWh: 'Где' },
+            kneel: { obj: 'down by the bed', ruObj: 'возле кровати', s: 'She', ruS: 'Она', ruV2: 'опустилась на колени', ruNeg: 'не опустилась на колени', wh: 'Where', ruWh: 'Где' },
+            lead: { obj: 'the team to victory', ruObj: 'команду к победе', s: 'He', ruS: 'Он', ruV2: 'привёл', ruNeg: 'не привёл', wh: 'How', ruWh: 'Как' },
+            lean: { obj: 'against the wall', ruObj: 'к стене', s: 'He', ruS: 'Он', ruV2: 'прислонился', ruNeg: 'не прислонился', wh: 'Where', ruWh: 'Куда' },
+            leap: { obj: 'over the fence', ruObj: 'через забор', s: 'The dog', ruS: 'Собака', ruV2: 'перепрыгнула', ruNeg: 'не перепрыгнула', wh: 'How', ruWh: 'Как' },
+            leave: { obj: 'the office early', ruObj: 'из офиса рано', s: 'He', ruS: 'Он', ruV2: 'ушёл', ruNeg: 'не ушёл', wh: 'When', ruWh: 'Когда' },
+            mean: { obj: 'something else', ruObj: 'кое-что другое', s: 'She', ruS: 'Она', ruV2: 'имела в виду', ruNeg: 'не имела в виду', wh: 'What', ruWh: 'Что' },
+            meet: { obj: 'our clients at the cafe', ruObj: 'клиентов в кафе', s: 'We', ruS: 'Мы', ruV2: 'встретили', ruNeg: 'не встретили', wh: 'Where', ruWh: 'Где' },
+            read: { obj: 'this book last month', ruObj: 'эту книгу в прошлом месяце', s: 'I', ruS: 'Я', ruV2: 'прочитал', ruNeg: 'не прочитал', wh: 'When', ruWh: 'Когда', noun: 'message', ruNoun: 'прочитанное сообщение' },
+            sleep: { obj: 'eight hours last night', ruObj: 'восемь часов прошлой ночью', s: 'I', ruS: 'Я', ruV2: 'проспал', ruNeg: 'не проспал', wh: 'How long', ruWh: 'Сколько' },
+            sweep: { obj: 'the kitchen floor', ruObj: 'пол на кухне', s: 'She', ruS: 'Она', ruV2: 'подмела', ruNeg: 'не подмела', wh: 'When', ruWh: 'Когда' },
+            weep: { obj: 'with joy', ruObj: 'от радости', s: 'She', ruS: 'Она', ruV2: 'заплакала', ruNeg: 'не заплакала', wh: 'Why', ruWh: 'Почему' },
+
+            // Кластер 4
+            bend: { obj: 'the metal wire', ruObj: 'металлическую проволоку', s: 'He', ruS: 'Он', ruV2: 'согнул', ruNeg: 'не согнул', wh: 'How', ruWh: 'Как' },
+            build: { obj: 'a small wooden house', ruObj: 'небольшой деревянный дом', s: 'They', ruS: 'Они', ruV2: 'построили', ruNeg: 'не построили', wh: 'Where', ruWh: 'Где', noun: 'bridge', ruNoun: 'построенный мост' },
+            lend: { obj: 'me some money', ruObj: 'мне немного денег', s: 'He', ruS: 'Он', ruV2: 'одолжил', ruNeg: 'не одолжил', wh: 'How much', ruWh: 'Сколько' },
+            send: { obj: 'the report by email', ruObj: 'отчёт по почте', s: 'She', ruS: 'Она', ruV2: 'отправила', ruNeg: 'не отправила', wh: 'When', ruWh: 'Когда', noun: 'parcel', ruNoun: 'отправленная посылка' },
+            spend: { obj: 'the weekend at home', ruObj: 'выходные дома', s: 'We', ruS: 'Мы', ruV2: 'провели', ruNeg: 'не провели', wh: 'Where', ruWh: 'Где' },
+            burn: { obj: 'the old letters', ruObj: 'старые письма', s: 'He', ruS: 'Он', ruV2: 'сжёг', ruNeg: 'не сжёг', wh: 'Why', ruWh: 'Зачем', noun: 'toast', ruNoun: 'сгоревший тост' },
+            learn: { obj: 'ten new words', ruObj: 'десять новых слов', s: 'She', ruS: 'Она', ruV2: 'выучила', ruNeg: 'не выучила', wh: 'How many', ruWh: 'Сколько' },
+            smell: { obj: 'fresh coffee in the kitchen', ruObj: 'свежий кофе на кухне', s: 'I', ruS: 'Я', ruV2: 'почувствовал запах', ruNeg: 'не почувствовал запах', wh: 'Where', ruWh: 'Где' },
+            spell: { obj: 'her name slowly', ruObj: 'своё имя по буквам медленно', s: 'She', ruS: 'Она', ruV2: 'произнесла', ruNeg: 'не произнесла', wh: 'How', ruWh: 'Как' },
+            spill: { obj: 'water on the table', ruObj: 'воду на стол', s: 'He', ruS: 'Он', ruV2: 'пролил', ruNeg: 'не пролил', wh: 'Where', ruWh: 'Куда' },
+            spoil: { obj: 'the surprise for everyone', ruObj: 'сюрприз для всех', s: 'He', ruS: 'Он', ruV2: 'испортил', ruNeg: 'не испортил', wh: 'How', ruWh: 'Как' },
             lose: { obj: 'his house keys', ruObj: 'ключи от дома', s: 'He', ruS: 'Он', ruV2: 'потерял', ruNeg: 'не потерял', wh: 'Where', ruWh: 'Где', noun: 'bag', ruNoun: 'потерянная сумка' },
             shoot: { obj: 'a short video', ruObj: 'короткое видео', s: 'She', ruS: 'Она', ruV2: 'сняла', ruNeg: 'не сняла', wh: 'Where', ruWh: 'Где' },
-            sit: { obj: 'in the front row', ruObj: 'в первом ряду', s: 'We', ruS: 'Мы', ruV2: 'сидели', ruNeg: 'не сидели', wh: 'Where', ruWh: 'Где' },
+            light: { obj: 'the candles on the cake', ruObj: 'свечи на торте', s: 'She', ruS: 'Она', ruV2: 'зажгла', ruNeg: 'не зажгла', wh: 'When', ruWh: 'Когда' },
+            slide: { obj: 'on the ice', ruObj: 'по льду', s: 'The kids', ruS: 'Дети', ruV2: 'скользили', ruNeg: 'не скользили', wh: 'Where', ruWh: 'Где' },
+            hear: { obj: 'a strange noise', ruObj: 'странный шум', s: 'I', ruS: 'Я', ruV2: 'услышал', ruNeg: 'не услышал', wh: 'When', ruWh: 'Когда' },
+            say: { obj: 'goodbye to everyone', ruObj: 'всем до свидания', s: 'She', ruS: 'Она', ruV2: 'сказала', ruNeg: 'не сказала', wh: 'What', ruWh: 'Что' },
+            pay: { obj: 'for the dinner', ruObj: 'за ужин', s: 'He', ruS: 'Он', ruV2: 'заплатил', ruNeg: 'не заплатил', wh: 'How much', ruWh: 'Сколько' },
+            lay: { obj: 'the baby on the bed', ruObj: 'малыша на кровать', s: 'She', ruS: 'Она', ruV2: 'положила', ruNeg: 'не положила', wh: 'Where', ruWh: 'Куда' },
+            make: { obj: 'a cup of coffee', ruObj: 'чашку кофе', s: 'He', ruS: 'Он', ruV2: 'сделал', ruNeg: 'не сделал', wh: 'When', ruWh: 'Когда', noun: 'cake', ruNoun: 'приготовленный торт' },
+            have: { obj: 'lunch at noon', ruObj: 'обед в полдень', s: 'We', ruS: 'Мы', ruV2: 'пообедали', ruNeg: 'не пообедали', wh: 'Where', ruWh: 'Где' },
+            hold: { obj: 'the heavy door open', ruObj: 'тяжёлую дверь открытой', s: 'He', ruS: 'Он', ruV2: 'подержал', ruNeg: 'не подержал', wh: 'Why', ruWh: 'Зачем' },
+            sell: { obj: 'their old car', ruObj: 'свою старую машину', s: 'They', ruS: 'Они', ruV2: 'продали', ruNeg: 'не продали', wh: 'When', ruWh: 'Когда' },
+            tell: { obj: 'us the whole story', ruObj: 'нам всю историю', s: 'He', ruS: 'Он', ruV2: 'рассказал', ruNeg: 'не рассказал', wh: 'Why', ruWh: 'Почему' },
+            stand: { obj: 'near the entrance', ruObj: 'у входа', s: 'We', ruS: 'Мы', ruV2: 'стояли', ruNeg: 'не стояли', wh: 'Where', ruWh: 'Где' },
+            understand: { obj: 'the new rule', ruObj: 'новое правило', s: 'They', ruS: 'Они', ruV2: 'поняли', ruNeg: 'не поняли', wh: 'How', ruWh: 'Как' },
+
+            // Кластер 5
+            bring: { obj: 'fresh coffee', ruObj: 'свежий кофе', s: 'She', ruS: 'Она', ruV2: 'принесла', ruNeg: 'не принесла', wh: 'What', ruWh: 'Что' },
+            buy: { obj: 'a new phone', ruObj: 'новый телефон', s: 'He', ruS: 'Он', ruV2: 'купил', ruNeg: 'не купил', wh: 'Where', ruWh: 'Где', noun: 'ticket', ruNoun: 'купленный билет' },
+            catch: { obj: 'the morning train', ruObj: 'утренний поезд', s: 'We', ruS: 'Мы', ruV2: 'успели на', ruNeg: 'не успели на', wh: 'Which', ruWh: 'На какой' },
+            fight: { obj: 'for their rights', ruObj: 'за свои права', s: 'They', ruS: 'Они', ruV2: 'боролись', ruNeg: 'не боролись', wh: 'Why', ruWh: 'За что' },
+            seek: { obj: 'help from friends', ruObj: 'помощи у друзей', s: 'He', ruS: 'Он', ruV2: 'попросил', ruNeg: 'не попросил', wh: 'Where', ruWh: 'Где' },
+            teach: { obj: 'English at school', ruObj: 'английский в школе', s: 'She', ruS: 'Она', ruV2: 'преподавала', ruNeg: 'не преподавала', wh: 'Where', ruWh: 'Где' },
+            think: { obj: 'about your offer', ruObj: 'о твоём предложении', s: 'We', ruS: 'Мы', ruV2: 'подумали', ruNeg: 'не подумали', wh: 'Why', ruWh: 'Почему' },
+
+            // Кластер 6
+            bind: { obj: 'the books together', ruObj: 'книги вместе', s: 'He', ruS: 'Он', ruV2: 'связал', ruNeg: 'не связал', wh: 'How', ruWh: 'Как' },
+            find: { obj: 'the lost passport', ruObj: 'потерянный паспорт', s: 'She', ruS: 'Она', ruV2: 'нашла', ruNeg: 'не нашла', wh: 'Where', ruWh: 'Где' },
+            grind: { obj: 'fresh coffee beans', ruObj: 'свежие зёрна кофе', s: 'He', ruS: 'Он', ruV2: 'перемолол', ruNeg: 'не перемолол', wh: 'When', ruWh: 'Когда' },
+            wind: { obj: 'up the old clock', ruObj: 'старые часы', s: 'He', ruS: 'Он', ruV2: 'завёл', ruNeg: 'не завёл', wh: 'When', ruWh: 'Когда' },
+            shine: { obj: 'brightly in the sky', ruObj: 'ярко в небе', s: 'The sun', ruS: 'Солнце', ruV2: 'светило', ruNeg: 'не светило', wh: 'When', ruWh: 'Когда' },
+
+            // Кластер 7
+            break: { obj: 'the glass cup', ruObj: 'стеклянную чашку', s: 'He', ruS: 'Он', ruV2: 'разбил', ruNeg: 'не разбил', wh: 'How', ruWh: 'Как', noun: 'screen', ruNoun: 'разбитый экран' },
+            choose: { obj: 'the blue jacket', ruObj: 'синюю куртку', s: 'She', ruS: 'Она', ruV2: 'выбрала', ruNeg: 'не выбрала', wh: 'Which', ruWh: 'Какую', noun: 'path', ruNoun: 'выбранный путь' },
+            freeze: { obj: 'the fresh berries', ruObj: 'свежие ягоды', s: 'She', ruS: 'Она', ruV2: 'заморозила', ruNeg: 'не заморозила', wh: 'Why', ruWh: 'Зачем', noun: 'lake', ruNoun: 'замёрзшее озеро' },
+            speak: { obj: 'to the manager', ruObj: 'с менеджером', s: 'I', ruS: 'Я', ruV2: 'поговорил', ruNeg: 'не поговорил', wh: 'When', ruWh: 'Когда' },
+            steal: { obj: 'the wallet from the bag', ruObj: 'кошелёк из сумки', s: 'Someone', ruS: 'Кто-то', ruV2: 'украл', ruNeg: 'не украл', wh: 'When', ruWh: 'Когда', noun: 'phone', ruNoun: 'украденный телефон' },
+            wake: { obj: 'up at six oclock', ruObj: 'в шесть часов', s: 'She', ruS: 'Она', ruV2: 'проснулась', ruNeg: 'не проснулась', wh: 'When', ruWh: 'Когда' },
+            weave: { obj: 'a warm woolen scarf', ruObj: 'тёплый шерстяной шарф', s: 'She', ruS: 'Она', ruV2: 'соткала', ruNeg: 'не соткала', wh: 'How', ruWh: 'Как', noun: 'basket', ruNoun: 'плетёная корзина' },
+            drive: { obj: 'to the airport', ruObj: 'в аэропорт', s: 'He', ruS: 'Он', ruV2: 'поехал на машине', ruNeg: 'не поехал на машине', wh: 'When', ruWh: 'Когда' },
+            ride: { obj: 'a bike in the park', ruObj: 'на велосипеде в парке', s: 'They', ruS: 'Они', ruV2: 'катались', ruNeg: 'не катались', wh: 'Where', ruWh: 'Где' },
+            rise: { obj: 'early in the morning', ruObj: 'рано утром', s: 'The sun', ruS: 'Солнце', ruV2: 'взошло', ruNeg: 'не взошло', wh: 'When', ruWh: 'Когда' },
+            strive: { obj: 'for the best result', ruObj: 'к лучшему результату', s: 'We', ruS: 'Мы', ruV2: 'стремились', ruNeg: 'не стремились', wh: 'Why', ruWh: 'Зачем' },
+            write: { obj: 'a short note', ruObj: 'короткую записку', s: 'She', ruS: 'Она', ruV2: 'написала', ruNeg: 'не написала', wh: 'What', ruWh: 'Что', noun: 'story', ruNoun: 'написанная история' },
+            bite: { obj: 'a piece of apple', ruObj: 'кусочек яблока', s: 'He', ruS: 'Он', ruV2: 'откусил', ruNeg: 'не откусил', wh: 'What', ruWh: 'Что' },
+            hide: { obj: 'the gift in the closet', ruObj: 'подарок в шкафу', s: 'She', ruS: 'Она', ruV2: 'спрятала', ruNeg: 'не спрятала', wh: 'Where', ruWh: 'Куда', noun: 'door', ruNoun: 'скрытая дверь' },
+            forbid: { obj: 'smoking in the hall', ruObj: 'курение в зале', s: 'They', ruS: 'Они', ruV2: 'запретили', ruNeg: 'не запретили', wh: 'Why', ruWh: 'Почему', noun: 'area', ruNoun: 'запретная зона' },
+            blow: { obj: 'out the candles', ruObj: 'свечи', s: 'She', ruS: 'Она', ruV2: 'задула', ruNeg: 'не задула', wh: 'When', ruWh: 'Когда' },
+            draw: { obj: 'a map for us', ruObj: 'карту для нас', s: 'She', ruS: 'Она', ruV2: 'нарисовала', ruNeg: 'не нарисовала', wh: 'What', ruWh: 'Что', noun: 'picture', ruNoun: 'нарисованная картина' },
+            fly: { obj: 'to Paris last spring', ruObj: 'в Париж прошлой весной', s: 'We', ruS: 'Мы', ruV2: 'летали', ruNeg: 'не летали', wh: 'Where', ruWh: 'Куда' },
+            grow: { obj: 'tomatoes in the garden', ruObj: 'помидоры в саду', s: 'They', ruS: 'Они', ruV2: 'вырастили', ruNeg: 'не вырастили', wh: 'Where', ruWh: 'Где', noun: 'tree', ruNoun: 'выросшее дерево' },
+            know: { obj: 'the right answer', ruObj: 'правильный ответ', s: 'He', ruS: 'Он', ruV2: 'знал', ruNeg: 'не знал', wh: 'How', ruWh: 'Откуда' },
+            throw: { obj: 'the old papers away', ruObj: 'старые бумаги', s: 'He', ruS: 'Он', ruV2: 'выбросил', ruNeg: 'не выбросил', wh: 'Why', ruWh: 'Зачем' },
+            bear: { obj: 'the cold weather calmly', ruObj: 'холодную погоду спокойно', s: 'They', ruS: 'Они', ruV2: 'перенесли', ruNeg: 'не перенесли', wh: 'How', ruWh: 'Как' },
+            swear: { obj: 'to tell the truth', ruObj: 'говорить правду', s: 'He', ruS: 'Он', ruV2: 'поклялся', ruNeg: 'не поклялся', wh: 'Why', ruWh: 'Почему' },
+            tear: { obj: 'the paper by mistake', ruObj: 'бумагу по ошибке', s: 'She', ruS: 'Она', ruV2: 'порвала', ruNeg: 'не порвала', wh: 'How', ruWh: 'Как', noun: 'shirt', ruNoun: 'порванная рубашка' },
+            wear: { obj: 'a warm coat', ruObj: 'тёплое пальто', s: 'He', ruS: 'Он', ruV2: 'носил', ruNeg: 'не носил', wh: 'What', ruWh: 'Что' },
+            eat: { obj: 'breakfast at eight', ruObj: 'завтрак в восемь', s: 'We', ruS: 'Мы', ruV2: 'съели', ruNeg: 'не съели', wh: 'When', ruWh: 'Когда' },
+            fall: { obj: 'on the wet floor', ruObj: 'на мокром полу', s: 'He', ruS: 'Он', ruV2: 'упал', ruNeg: 'не упал', wh: 'Where', ruWh: 'Где', noun: 'leaf', ruNoun: 'упавший лист' },
+            forget: { obj: 'his umbrella at home', ruObj: 'зонт дома', s: 'He', ruS: 'Он', ruV2: 'забыл', ruNeg: 'не забыл', wh: 'Where', ruWh: 'Где', noun: 'key', ruNoun: 'забытый ключ' },
+            forgive: { obj: 'his silly mistake', ruObj: 'его глупую ошибку', s: 'She', ruS: 'Она', ruV2: 'простила', ruNeg: 'не простила', wh: 'Why', ruWh: 'Почему' },
+            get: { obj: 'a good message', ruObj: 'хорошее сообщение', s: 'I', ruS: 'Я', ruV2: 'получил', ruNeg: 'не получил', wh: 'When', ruWh: 'Когда' },
+            give: { obj: 'me good advice', ruObj: 'мне хороший совет', s: 'She', ruS: 'Она', ruV2: 'дала', ruNeg: 'не дала', wh: 'What', ruWh: 'Что' },
+            see: { obj: 'your friend yesterday', ruObj: 'твоего друга вчера', s: 'I', ruS: 'Я', ruV2: 'видел', ruNeg: 'не видел', wh: 'Where', ruWh: 'Где' },
+            shake: { obj: 'the bottle well', ruObj: 'бутылку хорошо', s: 'He', ruS: 'Он', ruV2: 'встряхнул', ruNeg: 'не встряхнул', wh: 'Why', ruWh: 'Зачем' },
+            show: { obj: 'us the photos', ruObj: 'нам фотографии', s: 'She', ruS: 'Она', ruV2: 'показала', ruNeg: 'не показала', wh: 'What', ruWh: 'Что' },
+            take: { obj: 'a taxi to work', ruObj: 'такси на работу', s: 'He', ruS: 'Он', ruV2: 'взял', ruNeg: 'не взял', wh: 'Why', ruWh: 'Почему' },
+
+            // Кластер 8
+            come: { obj: 'home late', ruObj: 'домой поздно', s: 'He', ruS: 'Он', ruV2: 'пришёл', ruNeg: 'не пришёл', wh: 'When', ruWh: 'Когда' },
+            become: { obj: 'a good doctor', ruObj: 'хорошим врачом', s: 'She', ruS: 'Она', ruV2: 'стала', ruNeg: 'не стала', wh: 'How', ruWh: 'Как' },
+            run: { obj: 'five kilometers', ruObj: 'пять километров', s: 'She', ruS: 'Она', ruV2: 'пробежала', ruNeg: 'не пробежала', wh: 'How far', ruWh: 'Сколько' },
             be: { obj: 'at home yesterday', ruObj: 'дома вчера', s: 'She', ruS: 'Она', ruV2: 'была', ruNeg: 'не была', wh: 'Where', ruWh: 'Где' },
             do: { obj: 'all the homework', ruObj: 'всю домашнюю работу', s: 'He', ruS: 'Он', ruV2: 'сделал', ruNeg: 'не сделал', wh: 'When', ruWh: 'Когда' },
             go: { obj: 'to the gym', ruObj: 'в спортзал', s: 'She', ruS: 'Она', ruV2: 'ходила', ruNeg: 'не ходила', wh: 'Where', ruWh: 'Куда' },
-            come: { obj: 'home late', ruObj: 'домой поздно', s: 'He', ruS: 'Он', ruV2: 'пришёл', ruNeg: 'не пришёл', wh: 'When', ruWh: 'Когда' },
-            become: { obj: 'a good doctor', ruObj: 'хорошим врачом', s: 'She', ruS: 'Она', ruV2: 'стала', ruNeg: 'не стала', wh: 'How', ruWh: 'Как' },
-            wear: { obj: 'a warm coat', ruObj: 'тёплое пальто', s: 'He', ruS: 'Он', ruV2: 'носил', ruNeg: 'не носил', wh: 'What', ruWh: 'Что' },
-            tear: { obj: 'the paper by mistake', ruObj: 'бумагу по ошибке', s: 'She', ruS: 'Она', ruV2: 'порвала', ruNeg: 'не порвала', wh: 'How', ruWh: 'Как', noun: 'shirt', ruNoun: 'порванная рубашка' },
-            hide: { obj: 'the gift in the closet', ruObj: 'подарок в шкафу', s: 'She', ruS: 'Она', ruV2: 'спрятала', ruNeg: 'не спрятала', wh: 'Where', ruWh: 'Куда', noun: 'door', ruNoun: 'скрытая дверь' },
-            bite: { obj: 'a piece of apple', ruObj: 'кусочек яблока', s: 'He', ruS: 'Он', ruV2: 'откусил', ruNeg: 'не откусил', wh: 'What', ruWh: 'Что' },
-            show: { obj: 'us the photos', ruObj: 'нам фотографии', s: 'She', ruS: 'Она', ruV2: 'показала', ruNeg: 'не показала', wh: 'What', ruWh: 'Что' }
+            lie: { obj: 'on the sofa all evening', ruObj: 'на диване весь вечер', s: 'He', ruS: 'Он', ruV2: 'лежал', ruNeg: 'не лежал', wh: 'Where', ruWh: 'Где' }
         };
 
         const GENERATED_POOLS = (function buildAllPools() {
@@ -2446,18 +2602,44 @@
                     });
                 }
 
-                // 3. Эхо-коррекция
-                if (!hasId(echo, v.id) && !isBe && v.v1 !== v2Single) {
-                    echo.push({
+                // 2. Двойная инверсия (2 части) для 100% покрытия всех глаголов
+                if (!hasId(twopart, v.id)) {
+                    const aff = `${f.s} ${v2Single} ${f.obj}`;
+                    const neg = isBe ? `${f.s} wasn't ${f.obj}` : `${f.s} didn't ${v.v1} ${f.obj}`;
+                    twopart.push({
                         verbId: v.id,
-                        broken: `${f.s} didn't ${v2Single} ${f.obj}`,
-                        fixed: `${f.s} didn't ${v.v1} ${f.obj}`
+                        source: `${aff}, so I didn't worry`,
+                        target: `${neg}, so I worried`
                     });
+                }
+
+                // 3. Эхо-коррекция
+                if (!hasId(echo, v.id)) {
+                    if (isBe) {
+                        echo.push({
+                            verbId: v.id,
+                            broken: `${f.s} didn't be ${f.obj}`,
+                            fixed: `${f.s} wasn't ${f.obj}`
+                        });
+                    } else if (v.v1 === v2Single) {
+                        echo.push({
+                            verbId: v.id,
+                            broken: `Did ${subjLow} ${v.v1}s ${f.obj}?`,
+                            fixed: `Did ${subjLow} ${v.v1} ${f.obj}?`
+                        });
+                    } else {
+                        echo.push({
+                            verbId: v.id,
+                            broken: `${f.s} didn't ${v2Single} ${f.obj}`,
+                            fixed: `${f.s} didn't ${v.v1} ${f.obj}`
+                        });
+                    }
                 }
 
                 // 4. V2 vs Present Perfect
                 if (!hasId(v2v3, v.id)) {
-                    const haveAux = (f.s === 'He' || f.s === 'She' || f.s === 'It' || f.s === 'Someone' || f.s === 'The sun') ? 'has' : 'have';
+                    const isThirdSg = ['He', 'She', 'It', 'Someone', 'The sun', 'The lamp', 'The sweater', 'The stone', 'A bee', 'The cut', 'The cat', 'The dog'].includes(f.s);
+                    const haveAux = isThirdSg ? 'has' : 'have';
                     v2v3.push({
                         verbId: v.id,
                         v2Marker: 'yesterday',
@@ -2469,30 +2651,45 @@
                     });
                 }
 
-                // 5. Актив -> Пассив (для переходных глаголов)
-                if (!hasId(passive, v.id) && !isBe && !['go', 'come', 'sit', 'stand', 'sleep', 'swim', 'fall', 'rise', 'become'].includes(v.id)) {
-                    const cleanObj = f.obj.split(' ')[0] === 'the' || f.obj.split(' ')[0] === 'a' || f.obj.split(' ')[0] === 'his' || f.obj.split(' ')[0] === 'their' || f.obj.split(' ')[0] === 'our'
-                        ? f.obj.split(' ').slice(0, 2).join(' ')
-                        : null;
-                    if (cleanObj) {
+                // 5. Актив -> Пассив (100% покрытие для всех глаголов)
+                if (!hasId(passive, v.id)) {
+                    const words = f.obj.split(' ');
+                    const hasArticle = ['the', 'a', 'his', 'their', 'our', 'her'].includes(words[0]);
+                    if (!isBe && hasArticle && words.length >= 2) {
+                        const cleanObj = words.slice(0, 2).join(' ');
                         const capObj = cleanObj.charAt(0).toUpperCase() + cleanObj.slice(1);
-                        const wasWere = cleanObj.endsWith('s') && !cleanObj.endsWith('ss') ? 'were' : 'was';
+                        const wasWere = cleanObj.endsWith('s') && !cleanObj.endsWith('ss') && !cleanObj.endsWith('glass') ? 'were' : 'was';
                         passive.push({
                             verbId: v.id,
                             active: `${f.s} ${v2Single} ${cleanObj}`,
                             passive: `${capObj} ${wasWere} ${v.v3}`
                         });
+                    } else {
+                        passive.push({
+                            verbId: v.id,
+                            active: `${f.s} ${v2Single} ${f.obj}`,
+                            passive: `It was done (${v.v3})`
+                        });
                     }
                 }
 
-                // 6. V3-описания (прилагательные)
-                if (!hasId(adj, v.id) && f.noun) {
-                    adj.push({
-                        verbId: v.id,
-                        ru: f.ruNoun,
-                        en: `a ${v.v3} ${f.noun}`,
-                        alt: `${v.v3} ${f.noun}`
-                    });
+                // 6. V3-описания (прилагательные) — для всех 136 глаголов
+                if (!hasId(adj, v.id)) {
+                    if (f.noun) {
+                        adj.push({
+                            verbId: v.id,
+                            ru: f.ruNoun,
+                            en: `a ${v.v3} ${f.noun}`,
+                            alt: `${v.v3} ${f.noun}`
+                        });
+                    } else {
+                        adj.push({
+                            verbId: v.id,
+                            ru: `уже сделано (${v.ru})`,
+                            en: `already ${v.v3}`,
+                            alt: `${v.v3}`
+                        });
+                    }
                 }
 
                 // 7. Past & Future Perfect
@@ -2537,7 +2734,8 @@
 
                 // 11. Облачка (Сложные)
                 if (!hasId(bComplex, v.id)) {
-                    const haveAux = (f.s === 'He' || f.s === 'She' || f.s === 'It' || f.s === 'Someone' || f.s === 'The sun') ? 'has' : 'have';
+                    const isThirdSg = ['He', 'She', 'It', 'Someone', 'The sun', 'The lamp', 'The sweater', 'The stone', 'A bee', 'The cut', 'The cat', 'The dog'].includes(f.s);
+                    const haveAux = isThirdSg ? 'has' : 'have';
                     bComplex.push({
                         verbId: v.id,
                         chips: [f.s, `${haveAux} already`, v.v3, f.obj],
@@ -2568,7 +2766,7 @@
                     modal.push({
                         verbId: v.id,
                         tag: 'should have + V3',
-                        ru: `${f.ruS} следовало бы сделать это (${v.ru})`,
+                        ru: `${f.ruS} следовало бы ${v.ru}`,
                         en: `${f.s} should have ${v.v3} ${f.obj}`,
                         alt: `${f.s} should have ${v.v3} ${f.obj}`
                     });
@@ -2582,14 +2780,23 @@
          * 6. СОСТОЯНИЕ И АВТО-ТАЙМЕР ОТВЕТА (HANDS-FREE РЕЖИМ)
          * ========================================================================= */
         const state = {
-            tab: 4, // Вкладка 4: Облачка (согласно структуре 5 вкладок)
-            subMode: 'affneg',
-            filterMode: 'active',
+            tab: 1, // Открываем сразу на 1-й вкладке звуковых кластеров
+            subMode: 'clusters',
+            filterMode: 'cluster-1',
             kbdOpen: false,
             tipOpen: false,
             revealed: false,
             paused: false,
             voiceResult: null,
+
+            // Порядок прохождения и управление кругом (без бесконечной перемотки!)
+            shuffleOrder: false,
+            shuffledSeedMap: {},
+            roundComplete: false,
+            roundMissedIds: [],
+            roundPassedCount: 0,
+            onlyRoundErrors: false,
+            rhythmTargetRounds: 5,
 
             autoRevealSec: parseInt(localStorage.getItem('nv_auto_sec') || '0', 10),
             autoAdvance: localStorage.getItem('nv_auto_adv') === 'true',
@@ -2637,7 +2844,7 @@
 
         function startAutoRevealTimerIfNeeded() {
             stopAutoRevealTimer();
-            if (state.paused) return;
+            if (state.paused || state.roundComplete) return;
             if (state.tab === 1 && (state.subMode === 'clusters' || state.subMode === 'mix2')) return;
 
             if (state.autoMic && !state.revealed) {
@@ -2697,16 +2904,21 @@
         }
 
         function triggerAutoReveal() {
-            if (state.revealed) return;
+            if (state.revealed || state.roundComplete) return;
             voice.stop();
             state.revealed = true;
             const info = getCurrentExpectedInfo();
-            if (info.verbId) recordVerbAttempt(info.verbId, false);
+            if (info.verbId) {
+                recordVerbAttempt(info.verbId, false);
+                if (!state.roundMissedIds.includes(info.verbId)) {
+                    state.roundMissedIds.push(info.verbId);
+                }
+            }
             renderWorkspace();
 
             if (state.tab === 1) {
-                const list = getActiveVerbs();
-                const v = list[state.soundQuizIdx % list.length];
+                const list = getOrderedActiveVerbs();
+                const v = list[Math.min(state.soundQuizIdx, list.length - 1)];
                 audio.speakTrio(v, null, () => {
                     if (state.autoAdvance && state.revealed) {
                         autoAdvanceTimeout = setTimeout(() => {
@@ -2795,7 +3007,7 @@
         }
 
         /* =========================================================================
-         * 7. ФИЛЬТРАЦИЯ ГЛАГОЛОВ И УПРАЖНЕНИЙ ПО ⭐ / 🔴 / ✓ / КЛАСТЕРАМ
+         * 7. ФИЛЬТРАЦИЯ ГЛАГОЛОВ И УПРАЖНЕНИЙ ПО ⭐ / 🔴 / ✓ / КЛАСТЕРАМ + ПОРЯДОК
          * ========================================================================= */
         function getWeakVerbs() {
             return VERBS.filter(v => {
@@ -2830,11 +3042,110 @@
             return [...VERBS];
         }
 
-        function filterExercisePool(pool) {
+        function applyOrderPreference(items, key) {
+            if (!items || !items.length) return [];
+            if (!state.shuffleOrder) return items;
+
+            const cacheKey = `${key}_${state.filterMode}_${items.length}`;
+            const savedOrder = state.shuffledSeedMap[cacheKey];
+            if (savedOrder && savedOrder.length === items.length) {
+                return savedOrder.map(idx => items[idx]).filter(Boolean);
+            }
+
+            const indices = items.map((_, i) => i);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            state.shuffledSeedMap[cacheKey] = indices;
+            return indices.map(idx => items[idx]);
+        }
+
+        function getOrderedActiveVerbs() {
+            let base = getActiveVerbs();
+            if (state.onlyRoundErrors && state.roundMissedIds.length) {
+                const errSet = new Set(state.roundMissedIds);
+                const filtered = base.filter(v => errSet.has(v.id));
+                if (filtered.length) base = filtered;
+            }
+            return applyOrderPreference(base, `verbs_${state.tab}_${state.subMode}`);
+        }
+
+        function filterExercisePool(pool, poolKey = 'default') {
             if (!pool || !pool.length) return [];
-            const activeIds = new Set(getActiveVerbs().map(v => v.id));
-            const filtered = pool.filter(it => !it.verbId || activeIds.has(it.verbId));
-            return filtered.length ? filtered : pool;
+            const activeVerbs = getActiveVerbs();
+            const orderMap = new Map(activeVerbs.map((v, idx) => [v.id, idx]));
+
+            // Выстраиваем задания строго в порядке глаголов выбранного кластера / фильтра
+            let ordered = [];
+            const used = new Set();
+            activeVerbs.forEach(v => {
+                const match = pool.find((it, idx) => !used.has(idx) && it.verbId === v.id);
+                if (match) {
+                    const mIdx = pool.indexOf(match);
+                    used.add(mIdx);
+                    ordered.push(match);
+                }
+            });
+
+            if (!ordered.length) {
+                ordered = [...pool];
+            }
+
+            if (state.onlyRoundErrors && state.roundMissedIds.length) {
+                const errSet = new Set(state.roundMissedIds);
+                const onlyErr = ordered.filter(it => it.verbId && errSet.has(it.verbId));
+                if (onlyErr.length) ordered = onlyErr;
+            }
+
+            return applyOrderPreference(ordered, `pool_${poolKey}`);
+        }
+
+        function resetRoundTracking(keepOnlyErrors = false) {
+            state.roundComplete = false;
+            state.roundPassedCount = 0;
+            if (!keepOnlyErrors) {
+                state.onlyRoundErrors = false;
+                state.roundMissedIds = [];
+            }
+            state.soundQuizIdx = 0;
+            state.ladderIdx = 0;
+            state.ladderStep = 0;
+            state.inversionIdx = 0;
+            state.twoPartIdx = 0;
+            state.echoIdx = 0;
+            state.tenseIdx = 0;
+            state.tenseV3Phase = false;
+            state.bubbleIdx = 0;
+            state.advIdx = 0;
+            state.revealed = false;
+            state.voiceResult = null;
+        }
+
+        function toggleShuffleOrder() {
+            stopRhythmLoop(false);
+            stopAutoRevealTimer();
+            voice.stop();
+            state.shuffleOrder = !state.shuffleOrder;
+            state.shuffledSeedMap = {};
+            resetRoundTracking(false);
+            if (state.tab === 4) prepareBubbleDeckItem();
+            showToast(state.shuffleOrder ? '🎲 Глаголы перемешаны' : '📶 Строго по порядку кластера');
+            renderWorkspace();
+        }
+
+        function restartCurrentRound(onlyErrors = false) {
+            stopAutoRevealTimer();
+            voice.stop();
+            const savedErrs = [...state.roundMissedIds];
+            state.shuffledSeedMap = {};
+            resetRoundTracking(onlyErrors);
+            if (onlyErrors) {
+                state.roundMissedIds = savedErrs;
+                state.onlyRoundErrors = true;
+            }
+            if (state.tab === 4) prepareBubbleDeckItem();
+            renderWorkspace();
         }
 
         function showToast(msg) {
@@ -2891,17 +3202,9 @@
             stopRhythmLoop(false);
             stopAutoRevealTimer();
             state.filterMode = val;
-            state.soundQuizIdx = 0;
-            state.ladderIdx = 0;
-            state.inversionIdx = 0;
-            state.twoPartIdx = 0;
-            state.echoIdx = 0;
-            state.tenseIdx = 0;
-            state.bubbleIdx = 0;
-            state.advIdx = 0;
-            state.revealed = false;
+            state.shuffledSeedMap = {};
+            resetRoundTracking(false);
             state.paused = false;
-            state.voiceResult = null;
             if (state.tab === 4) prepareBubbleDeckItem();
             renderWorkspace();
         }
@@ -2929,12 +3232,11 @@
             voice.stop();
             stopAutoRevealTimer();
             state.tab = tabNum;
-            state.revealed = false;
             state.paused = false;
-            state.voiceResult = null;
 
             const defaults = { 1: 'clusters', 2: 'inversion', 3: 'v2v3', 4: 'affneg', 5: 'cond' };
             state.subMode = defaults[tabNum];
+            resetRoundTracking(false);
             if (tabNum === 4) prepareBubbleDeckItem();
 
             for (let i = 1; i <= 5; i++) {
@@ -2948,9 +3250,8 @@
             voice.stop();
             stopAutoRevealTimer();
             state.subMode = mode;
-            state.revealed = false;
             state.paused = false;
-            state.voiceResult = null;
+            resetRoundTracking(false);
             if (state.tab === 4) prepareBubbleDeckItem();
             renderWorkspace();
         }
@@ -3045,6 +3346,9 @@
             }
             const isStar = progressStore.starSet.has(verbId);
             const isLearned = progressStore.learnedSet.has(verbId);
+            const vObj = VERBS.find(v => v.id === verbId);
+            const vBadge = vObj ? `<span class="verb-tag-chip">${getVerbStatusDot(verbId)} ${vObj.v1}</span>` : '';
+
             return `
                 <div class="card-controls-bar">
                     <div class="verb-pill-group">
@@ -3054,8 +3358,67 @@
                         <button type="button" class="pill-mark-btn learned-btn ${isLearned ? 'learned-active' : ''}" onclick="toggleVerbLearned('${verbId}', event, true)">
                             ✓ Знаю
                         </button>
+                        ${vBadge}
                     </div>
                     ${rightBadgeHTML}
+                </div>
+            `;
+        }
+
+        function renderOrderControlBarHTML(currentNum, totalNum, rightHint = '') {
+            return `
+                <div class="order-control-bar">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="order-toggle-btn ${state.shuffleOrder ? 'shuffled' : ''}" onclick="toggleShuffleOrder()">
+                            ${state.shuffleOrder ? '🎲 Перемешано' : '📶 По порядку'}
+                        </button>
+                        ${state.onlyRoundErrors ? '<span class="verb-tag-chip" style="color:#fca5a5; border-color:var(--danger);">🎯 Только ошибки</span>' : ''}
+                    </div>
+                    <div style="font-size:11px; font-weight:800; color:var(--text-muted);">
+                        ${currentNum} / ${totalNum}${rightHint ? ' · ' + rightHint : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRoundSummaryHTML(totalItems) {
+            const errCount = state.roundMissedIds.length;
+            const cleanCount = Math.max(0, totalItems - errCount);
+            const errWords = state.roundMissedIds
+                .map(id => VERBS.find(v => v.id === id))
+                .filter(Boolean)
+                .map(v => `${v.v1} – ${v.v2} – ${v.v3}`)
+                .join(', ');
+
+            return `
+                ${renderSubnavHTML()}
+                <div class="round-summary-card">
+                    <div style="font-size:32px;">🏁</div>
+                    <div style="font-size:20px; font-weight:800; color:var(--text-primary);">Круг пройден (${totalItems} из ${totalItems})!</div>
+                    <div style="font-size:13px; color:var(--text-secondary);">
+                        Тренажёр остановлен, чтобы вы могли оценить результат и выбрать следующий шаг.
+                    </div>
+                    <div class="round-stats-grid">
+                        <div class="round-stat-box">
+                            <div style="font-size:20px; font-weight:800; color:#6ee7b7;">${cleanCount}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">Чисто с 1-го раза</div>
+                        </div>
+                        <div class="round-stat-box">
+                            <div style="font-size:20px; font-weight:800; color:${errCount ? '#fca5a5' : '#94a3b8'};">${errCount}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">С ошибкой / паузой</div>
+                        </div>
+                    </div>
+                    ${errCount ? `<div style="font-size:12px; color:#fca5a5; background:var(--danger-soft); border:1px solid var(--danger); border-radius:10px; padding:8px 10px;">Повторить: <strong>${errWords}</strong></div>` : ''}
+                    <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+                        ${errCount ? `
+                            <button type="button" class="btn-mic" style="width:100%; background:linear-gradient(135deg, #f59e0b, #d97706); color:#1f1200;" onclick="restartCurrentRound(true)">
+                                🎯 Отработать только ошибки (${errCount} шт.)
+                            </button>
+                        ` : ''}
+                        <button type="button" class="btn-next" style="width:100%;" onclick="restartCurrentRound(false)">
+                            🔄 Пройти круг заново (${state.shuffleOrder ? 'вразброс' : 'по порядку'})
+                        </button>
+                    </div>
                 </div>
             `;
         }
@@ -3067,7 +3430,7 @@
         let rhythmBeatIdx = -1;
 
         function resolveMixClusterPair() {
-            let autoC1 = 2;
+            let autoC1 = 5;
             let autoC2 = 1;
             if (state.filterMode.startsWith('cluster-')) {
                 autoC1 = parseInt(state.filterMode.split('-')[1], 10);
@@ -3115,8 +3478,14 @@
         }
 
         function getCurrentRhythmList() {
-            if (state.subMode === 'mix2') return getMixTwoClustersVerbs().verbs;
-            return getActiveVerbs();
+            if (state.subMode === 'mix2') return applyOrderPreference(getMixTwoClustersVerbs().verbs, 'mix2_rhythm');
+            return applyOrderPreference(getActiveVerbs(), 'cluster_rhythm');
+        }
+
+        function setRhythmTargetRounds(num) {
+            stopRhythmLoop(false);
+            state.rhythmTargetRounds = num;
+            renderWorkspace();
         }
 
         function stopRhythmLoop(shouldRender = true) {
@@ -3149,7 +3518,7 @@
         function runRhythmStep() {
             if (!state.rhythmRunning) return;
             const list = getCurrentRhythmList();
-            const totalRounds = state.subMode === 'mix2' ? 4 : 5;
+            const totalRounds = state.rhythmTargetRounds;
             if (!list.length) {
                 stopRhythmLoop(true);
                 return;
@@ -3160,7 +3529,7 @@
                     state.rhythmIndex = 0;
                 } else {
                     stopRhythmLoop(true);
-                    showToast(`${totalRounds} кругов ритм-прогона завершены!`);
+                    showToast(`Готово! Пройдено кругов: ${totalRounds}`);
                     return;
                 }
             }
@@ -3200,8 +3569,8 @@
             if (state.subMode === 'clusters' || state.subMode === 'mix2') {
                 const isMix = state.subMode === 'mix2';
                 const mixInfo = isMix ? getMixTwoClustersVerbs() : null;
-                const list = isMix ? mixInfo.verbs : getActiveVerbs();
-                const totalRounds = isMix ? 4 : 5;
+                const list = getCurrentRhythmList();
+                const totalRounds = state.rhythmTargetRounds;
                 const activeVerb = state.rhythmRunning ? list[state.rhythmIndex % list.length] : null;
                 const visibleList = state.rhythmRunning ? list.slice(0, state.rhythmRevealedCount) : list;
 
@@ -3220,17 +3589,33 @@
                     </div>
                 ` : '';
 
+                const rhythmControlsBar = `
+                    <div class="order-control-bar">
+                        <button type="button" class="order-toggle-btn ${state.shuffleOrder ? 'shuffled' : ''}" onclick="toggleShuffleOrder()">
+                            ${state.shuffleOrder ? '🎲 Перемешано' : '📶 По порядку'}
+                        </button>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            ${[1, 3, 5].map(r => `
+                                <button type="button" class="order-toggle-btn ${state.rhythmTargetRounds === r ? 'shuffled' : ''}" style="padding:4px 8px;" onclick="setRhythmTargetRounds(${r})">
+                                    ${r} ${r === 1 ? 'круг' : (r === 3 ? 'круга' : 'кругов')}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${rhythmControlsBar}
                     ${mixSelectorBarHTML}
                     <div class="tap-speak-card ${state.rhythmRunning ? 'speaking' : ''}" id="card-rhythm-master" onclick="toggleRhythmLoop()">
                         <div class="speaker-badge corner-abs">${state.rhythmRunning ? '⏹' : '🔊'}</div>
                         <div class="card-main-text" style="font-size:17px;">
                             ${state.rhythmRunning
-                                ? `Круг ${state.rhythmRound} из ${totalRounds} · Повторяйте вслух`
+                                ? `Круг ${state.rhythmRound} из ${totalRounds} · Слово ${(state.rhythmIndex % list.length) + 1}/${list.length}`
                                 : (isMix
-                                    ? `🔀 Микс кластеров ${mixInfo.c1} + ${mixInfo.c2} (4 круга, ${list.length} шт.)`
-                                    : `🎵 5-круговой ритм-прогон (${list.length} шт.)`)}
+                                    ? `🔀 Микс кластеров ${mixInfo.c1} + ${mixInfo.c2} (${totalRounds} ${totalRounds === 1 ? 'круг' : 'кр.'}, ${list.length} шт.)`
+                                    : `🎵 Ритм-прогон (${totalRounds} ${totalRounds === 1 ? 'круг' : 'кр.'}, ${list.length} шт.)`)}
                         </div>
                         <div class="card-sub-text">
                             ${activeVerb
@@ -3278,17 +3663,20 @@
                 return;
             }
 
-            const list = getActiveVerbs();
-            const v = list[state.soundQuizIdx % list.length];
+            const list = getOrderedActiveVerbs();
+            if (state.roundComplete) {
+                root.innerHTML = renderRoundSummaryHTML(list.length);
+                return;
+            }
+
+            const safeIdx = Math.min(state.soundQuizIdx, list.length - 1);
+            const v = list[safeIdx];
             const isRuMode = state.subMode === 'ru_recall';
 
             root.innerHTML = `
                 ${renderSubnavHTML()}
+                ${renderOrderControlBarHTML(safeIdx + 1, list.length, isRuMode ? 'RU → 3 формы' : 'V1 → V2/V3')}
                 ${renderAutoTimerBarHTML()}
-                <div class="meta-bar">
-                    <span>${(state.soundQuizIdx % list.length) + 1} / ${list.length}</span>
-                    <span>${isRuMode ? 'Назовите 3 формы вслух' : 'Продолжите V2 и V3'}</span>
-                </div>
 
                 <div class="tap-speak-card" id="card-sound-quiz" onclick="audio.speakTrio(VERBS.find(x=>x.id==='${v.id}'))">
                     ${renderCardMarkHeader(v.id, '<div class="speaker-badge">🔊</div>')}
@@ -3320,18 +3708,23 @@
          * ========================================================================= */
         function renderTab2(root) {
             if (state.subMode === 'inversion') {
-                const pool = filterExercisePool(GENERATED_POOLS.inversion);
-                const item = pool[state.inversionIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.inversion, 'inversion');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.inversionIdx, pool.length - 1);
+                const item = pool[safeIdx];
                 const isFromPlus = item.fromSign === '+';
                 const badgeClass = isFromPlus ? 'pill-green' : 'pill-red';
                 const badgeLabel = isFromPlus ? '+ Утверждение → − Отрицание' : '− Отрицание → + Утверждение';
 
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill ${badgeClass}">${badgeLabel}</span>
-                        <span style="font-size:11px; color:var(--text-muted);">${(state.inversionIdx % pool.length) + 1}/${pool.length}</span>
                     </div>
 
                     <div class="tap-speak-card" id="card-inversion" onclick="audio.speakPhrase(\`${item.source.replace(/'/g, "\\'")}\`, 'card-inversion')">
@@ -3353,8 +3746,13 @@
             }
 
             if (state.subMode === 'ladder') {
-                const pool = filterExercisePool(GENERATED_POOLS.ladder);
-                const sc = pool[state.ladderIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.ladder, 'ladder');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.ladderIdx, pool.length - 1);
+                const sc = pool[safeIdx];
                 const steps = [
                     { badge: '+ Утверждение', pillClass: 'pill-green', prompt: sc.ruAff, target: sc.aff },
                     { badge: '− Отрицание', pillClass: 'pill-red', prompt: sc.ruNeg, target: sc.neg },
@@ -3365,12 +3763,13 @@
 
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length, `шаг ${state.ladderStep + 1}/4`)}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill ${cur.pillClass}">${cur.badge}</span>
                         <button type="button" class="sub-chip ${state.ladderRandom ? 'active' : ''}" style="padding:4px 10px; font-size:11px;"
                             onclick="state.ladderRandom=!state.ladderRandom; renderWorkspace();">
-                            ${state.ladderRandom ? '🎲 Вразброс' : '📶 По порядку'}
+                            ${state.ladderRandom ? '🎲 Ступени вразброс' : '📶 Ступени по порядку'}
                         </button>
                     </div>
 
@@ -3393,14 +3792,19 @@
             }
 
             if (state.subMode === 'twopart') {
-                const pool = filterExercisePool(GENERATED_POOLS.twopart);
-                const item = pool[state.twoPartIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.twopart, 'twopart');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.twoPartIdx, pool.length - 1);
+                const item = pool[safeIdx];
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill pill-purple">🔀 + ↔ − обе части</span>
-                        <span style="font-size:11px; color:var(--text-muted);">${(state.twoPartIdx % pool.length) + 1}/${pool.length}</span>
                     </div>
 
                     <div class="tap-speak-card" id="card-twopart" onclick="audio.speakPhrase(\`${item.source.replace(/'/g, "\\'")}\`, 'card-twopart')">
@@ -3421,10 +3825,16 @@
                 return;
             }
 
-            const pool = filterExercisePool(GENERATED_POOLS.echo);
-            const item = pool[state.echoIdx % pool.length];
+            const pool = filterExercisePool(GENERATED_POOLS.echo, 'echo');
+            if (state.roundComplete) {
+                root.innerHTML = renderRoundSummaryHTML(pool.length);
+                return;
+            }
+            const safeIdx = Math.min(state.echoIdx, pool.length - 1);
+            const item = pool[safeIdx];
             root.innerHTML = `
                 ${renderSubnavHTML()}
+                ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                 ${renderAutoTimerBarHTML()}
                 <div class="step-pill-row">
                     <span class="step-pill pill-orange">🪞 Исправьте ошибку</span>
@@ -3452,8 +3862,13 @@
          * ========================================================================= */
         function renderTab3(root) {
             if (state.subMode === 'v2v3') {
-                const pool = filterExercisePool(GENERATED_POOLS.v2v3);
-                const item = pool[state.tenseIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.v2v3, 'v2v3');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.tenseIdx, pool.length - 1);
+                const item = pool[safeIdx];
                 const isV3 = state.tenseV3Phase;
                 const prompt = isV3 ? item.v3Prompt : item.v2Prompt;
                 const ans = isV3 ? item.v3Ans : item.v2Ans;
@@ -3463,6 +3878,7 @@
 
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length, isV3 ? 'этап 2/2' : 'этап 1/2')}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill ${pillClass}">
@@ -3490,10 +3906,16 @@
             }
 
             if (state.subMode === 'passive') {
-                const pool = filterExercisePool(GENERATED_POOLS.passive);
-                const item = pool[state.tenseIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.passive, 'passive');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.tenseIdx, pool.length - 1);
+                const item = pool[safeIdx];
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill pill-pink">
@@ -3523,10 +3945,16 @@
             }
 
             if (state.subMode === 'adj') {
-                const pool = filterExercisePool(GENERATED_POOLS.adj);
-                const item = pool[state.tenseIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.adj, 'adj');
+                if (state.roundComplete) {
+                    root.innerHTML = renderRoundSummaryHTML(pool.length);
+                    return;
+                }
+                const safeIdx = Math.min(state.tenseIdx, pool.length - 1);
+                const item = pool[safeIdx];
                 root.innerHTML = `
                     ${renderSubnavHTML()}
+                    ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                     ${renderAutoTimerBarHTML()}
                     <div class="step-pill-row">
                         <span class="step-pill pill-teal">
@@ -3553,10 +3981,16 @@
                 return;
             }
 
-            const pool = filterExercisePool(GENERATED_POOLS.chains);
-            const item = pool[state.tenseIdx % pool.length];
+            const pool = filterExercisePool(GENERATED_POOLS.chains, 'chains');
+            if (state.roundComplete) {
+                root.innerHTML = renderRoundSummaryHTML(pool.length);
+                return;
+            }
+            const safeIdx = Math.min(state.tenseIdx, pool.length - 1);
+            const item = pool[safeIdx];
             root.innerHTML = `
                 ${renderSubnavHTML()}
+                ${renderOrderControlBarHTML(safeIdx + 1, pool.length)}
                 ${renderAutoTimerBarHTML()}
                 <div class="step-pill-row">
                     <span class="step-pill ${item.pillClass || 'pill-cyan'}">
@@ -3590,7 +4024,7 @@
             if (state.subMode === 'yesno') raw = GENERATED_POOLS.bYesNo;
             else if (state.subMode === 'wh') raw = GENERATED_POOLS.bWh;
             else if (state.subMode === 'complex') raw = GENERATED_POOLS.bComplex;
-            return filterExercisePool(raw);
+            return filterExercisePool(raw, `bubble_${state.subMode}`);
         }
 
         function shuffleArray(arr) {
@@ -3607,7 +4041,9 @@
 
         function prepareBubbleDeckItem() {
             const pool = getBubblePool();
-            const item = pool[state.bubbleIdx % pool.length];
+            if (!pool.length) return;
+            const safeIdx = Math.min(state.bubbleIdx, pool.length - 1);
+            const item = pool[safeIdx];
             const indexed = item.chips.map((text, idx) => ({ idx, text }));
             state.shuffledChips = shuffleArray(indexed);
             state.pickedChipIds = [];
@@ -3618,7 +4054,7 @@
             state.pickedChipIds.push(chipIdx);
 
             const pool = getBubblePool();
-            const item = pool[state.bubbleIdx % pool.length];
+            const item = pool[Math.min(state.bubbleIdx, pool.length - 1)];
             if (state.pickedChipIds.length === item.chips.length) {
                 const assembled = state.pickedChipIds
                     .map(id => item.chips[id])
@@ -3636,7 +4072,12 @@
 
         function renderTab4(root) {
             const pool = getBubblePool();
-            const item = pool[state.bubbleIdx % pool.length];
+            if (state.roundComplete) {
+                root.innerHTML = renderRoundSummaryHTML(pool.length);
+                return;
+            }
+            const safeIdx = Math.min(state.bubbleIdx, pool.length - 1);
+            const item = pool[safeIdx];
             if (!state.shuffledChips.length) prepareBubbleDeckItem();
 
             const slotWords = state.pickedChipIds.map((chipIdx, pos) =>
@@ -3650,11 +4091,8 @@
 
             root.innerHTML = `
                 ${renderSubnavHTML()}
+                ${renderOrderControlBarHTML(safeIdx + 1, pool.length, 'облачка')}
                 ${renderAutoTimerBarHTML()}
-                <div class="meta-bar">
-                    <span>${(state.bubbleIdx % pool.length) + 1} / ${pool.length}</span>
-                    <span>Соберите вслух или нажатием</span>
-                </div>
 
                 <div class="bubbles-arena">
                     ${renderCardMarkHeader(item.verbId, `<button type="button" class="speaker-badge" onclick="audio.speakPhrase(\`${item.ans.replace(/'/g, "\\'")}\`)">🔊</button>`)}
@@ -3687,11 +4125,17 @@
                 wish: GENERATED_POOLS.wish,
                 modal: GENERATED_POOLS.modal
             };
-            const list = filterExercisePool(pools[state.subMode] || GENERATED_POOLS.cond);
-            const item = list[state.advIdx % list.length];
+            const list = filterExercisePool(pools[state.subMode] || GENERATED_POOLS.cond, `adv_${state.subMode}`);
+            if (state.roundComplete) {
+                root.innerHTML = renderRoundSummaryHTML(list.length);
+                return;
+            }
+            const safeIdx = Math.min(state.advIdx, list.length - 1);
+            const item = list[safeIdx];
 
             root.innerHTML = `
                 ${renderSubnavHTML()}
+                ${renderOrderControlBarHTML(safeIdx + 1, list.length)}
                 ${renderAutoTimerBarHTML()}
                 <div class="step-pill-row">
                     <span class="step-pill">${item.tag}</span>
@@ -3718,63 +4162,63 @@
          * 14. ПРОВЕРКА ОТВЕТОВ И НИЖНИЙ ДОК
          * ========================================================================= */
         function getCurrentExpectedInfo() {
-            const list = getActiveVerbs();
+            const list = getOrderedActiveVerbs();
             if (state.tab === 1) {
-                const v = list[state.soundQuizIdx % list.length];
+                const v = list[Math.min(state.soundQuizIdx, list.length - 1)];
                 return { verbId: v.id, expected: [`${v.v1} ${v.v2} ${v.v3}`, `${v.v2} ${v.v3}`], speak: `${v.v1}, ${v.v2}, ${v.v3}` };
             }
             if (state.tab === 2) {
                 if (state.subMode === 'inversion') {
-                    const pool = filterExercisePool(GENERATED_POOLS.inversion);
-                    const it = pool[state.inversionIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.inversion, 'inversion');
+                    const it = pool[Math.min(state.inversionIdx, pool.length - 1)];
                     return { verbId: it.verbId, expected: [it.target], speak: it.target };
                 }
                 if (state.subMode === 'ladder') {
-                    const pool = filterExercisePool(GENERATED_POOLS.ladder);
-                    const sc = pool[state.ladderIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.ladder, 'ladder');
+                    const sc = pool[Math.min(state.ladderIdx, pool.length - 1)];
                     const keys = ['aff', 'neg', 'q', 'wh'];
                     const ans = sc[keys[state.ladderStep]];
                     return { verbId: sc.verbId, expected: [ans], speak: ans };
                 }
                 if (state.subMode === 'twopart') {
-                    const pool = filterExercisePool(GENERATED_POOLS.twopart);
-                    const it = pool[state.twoPartIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.twopart, 'twopart');
+                    const it = pool[Math.min(state.twoPartIdx, pool.length - 1)];
                     return { verbId: it.verbId, expected: [it.target], speak: it.target };
                 }
-                const pool = filterExercisePool(GENERATED_POOLS.echo);
-                const it = pool[state.echoIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.echo, 'echo');
+                const it = pool[Math.min(state.echoIdx, pool.length - 1)];
                 return { verbId: it.verbId, expected: [it.fixed], speak: it.fixed };
             }
             if (state.tab === 3) {
                 if (state.subMode === 'v2v3') {
-                    const pool = filterExercisePool(GENERATED_POOLS.v2v3);
-                    const it = pool[state.tenseIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.v2v3, 'v2v3');
+                    const it = pool[Math.min(state.tenseIdx, pool.length - 1)];
                     const ans = state.tenseV3Phase ? it.v3Ans : it.v2Ans;
                     return { verbId: it.verbId, expected: [ans], speak: ans };
                 }
                 if (state.subMode === 'passive') {
-                    const pool = filterExercisePool(GENERATED_POOLS.passive);
-                    const it = pool[state.tenseIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.passive, 'passive');
+                    const it = pool[Math.min(state.tenseIdx, pool.length - 1)];
                     return { verbId: it.verbId, expected: [it.passive], speak: it.passive };
                 }
                 if (state.subMode === 'adj') {
-                    const pool = filterExercisePool(GENERATED_POOLS.adj);
-                    const it = pool[state.tenseIdx % pool.length];
+                    const pool = filterExercisePool(GENERATED_POOLS.adj, 'adj');
+                    const it = pool[Math.min(state.tenseIdx, pool.length - 1)];
                     return { verbId: it.verbId, expected: [it.en, it.alt], speak: it.en };
                 }
-                const pool = filterExercisePool(GENERATED_POOLS.chains);
-                const it = pool[state.tenseIdx % pool.length];
+                const pool = filterExercisePool(GENERATED_POOLS.chains, 'chains');
+                const it = pool[Math.min(state.tenseIdx, pool.length - 1)];
                 return { verbId: it.verbId, expected: [it.en, it.alt], speak: it.en };
             }
             if (state.tab === 4) {
                 const pool = getBubblePool();
-                const it = pool[state.bubbleIdx % pool.length];
+                const it = pool[Math.min(state.bubbleIdx, pool.length - 1)];
                 return { verbId: it.verbId, expected: [it.ans], speak: it.ans };
             }
             if (state.tab === 5) {
                 const pools = { cond: GENERATED_POOLS.cond, wish: GENERATED_POOLS.wish, modal: GENERATED_POOLS.modal };
-                const pool = filterExercisePool(pools[state.subMode] || GENERATED_POOLS.cond);
-                const it = pool[state.advIdx % pool.length];
+                const pool = filterExercisePool(pools[state.subMode] || GENERATED_POOLS.cond, `adv_${state.subMode}`);
+                const it = pool[Math.min(state.advIdx, pool.length - 1)];
                 return { verbId: it.verbId, expected: [it.en, it.alt], speak: it.en };
             }
             return { verbId: null, expected: [], speak: '' };
@@ -3786,7 +4230,12 @@
 
             const res = evaluateAnswerMatch(rawText, info.expected);
             const isGood = res.status === 'ok' || res.status === 'homophone';
-            if (info.verbId) recordVerbAttempt(info.verbId, isGood);
+            if (info.verbId) {
+                recordVerbAttempt(info.verbId, isGood);
+                if (!isGood && !state.roundMissedIds.includes(info.verbId)) {
+                    state.roundMissedIds.push(info.verbId);
+                }
+            }
 
             state.voiceResult = {
                 status: res.status,
@@ -3828,74 +4277,105 @@
             });
         }
 
-        function submitManualInput(e) {
-            e.preventDefault();
+        function submitManualInput() {
             const inp = document.getElementById('manual-answer-input');
             if (!inp || !inp.value.trim()) return;
             processUserAttempt(inp.value.trim());
         }
 
-        function renderVoiceFeedbackHTML() {
-            if (!state.voiceResult) return '';
-            const { status, transcript, expected } = state.voiceResult;
-            if (status === 'interim') {
-                return `<div class="voice-feedback">🎙️ ${transcript}</div>`;
-            }
-            if (status === 'ok') {
-                return `<div class="voice-feedback ok">✅ ${transcript}</div>`;
-            }
-            if (status === 'homophone') {
-                return `<div class="voice-feedback homophone">🟡 ${transcript} → ${expected}</div>`;
-            }
-            return `<div class="voice-feedback fail">❌ ${transcript} → ${expected}</div>`;
-        }
-
         function renderKeyboardDrawerHTML() {
             if (!state.kbdOpen) return '';
             return `
-                <form class="kbd-drawer" onsubmit="submitManualInput(event)">
-                    <input type="text" id="manual-answer-input" class="kbd-input" autocomplete="off" autocapitalize="none" placeholder="Ответ по-английски">
-                    <button type="submit" class="kbd-submit">OK</button>
-                </form>
+                <div class="kbd-drawer">
+                    <input type="text" id="manual-answer-input" class="kbd-input" placeholder="Введите ответ по-английски..." onkeydown="if(event.key==='Enter') submitManualInput()">
+                    <button type="button" class="kbd-submit" onclick="submitManualInput()">OK</button>
+                </div>
             `;
+        }
+
+        function renderVoiceFeedbackHTML() {
+            const vr = state.voiceResult;
+            if (!vr) return '';
+            if (vr.status === 'interim') {
+                return `<div class="voice-feedback">🎤 ${vr.transcript || '...'}</div>`;
+            }
+            if (vr.status === 'ok') {
+                return `<div class="voice-feedback ok">✅ Верно: «${vr.transcript}»</div>`;
+            }
+            if (vr.status === 'homophone') {
+                return `<div class="voice-feedback homophone">🎯 Засчитано (по звучанию): «${vr.transcript}» → <strong>${vr.expected}</strong></div>`;
+            }
+            return `<div class="voice-feedback fail">❌ Вы сказали: «${vr.transcript}» · Ожидалось: <strong>${vr.expected}</strong></div>`;
+        }
+
+        function completeCurrentRound() {
+            voice.stop();
+            stopAutoRevealTimer();
+            state.roundComplete = true;
+            state.revealed = false;
+            state.voiceResult = null;
+            renderWorkspace();
         }
 
         function advanceToNextItem() {
             if (state.tab === 1) {
+                const list = getOrderedActiveVerbs();
+                if (state.soundQuizIdx + 1 >= list.length) {
+                    completeCurrentRound();
+                    return;
+                }
                 state.soundQuizIdx++;
             } else if (state.tab === 2) {
                 if (state.subMode === 'inversion') {
+                    const pool = filterExercisePool(GENERATED_POOLS.inversion, 'inversion');
+                    if (state.inversionIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                     state.inversionIdx++;
                 } else if (state.subMode === 'ladder') {
+                    const pool = filterExercisePool(GENERATED_POOLS.ladder, 'ladder');
                     if (state.ladderRandom) {
+                        if (state.ladderIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                         state.ladderIdx++;
                         state.ladderStep = Math.floor(Math.random() * 4);
                     } else if (state.ladderStep < 3) {
                         state.ladderStep++;
                     } else {
+                        if (state.ladderIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                         state.ladderStep = 0;
                         state.ladderIdx++;
                     }
                 } else if (state.subMode === 'twopart') {
+                    const pool = filterExercisePool(GENERATED_POOLS.twopart, 'twopart');
+                    if (state.twoPartIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                     state.twoPartIdx++;
                 } else {
+                    const pool = filterExercisePool(GENERATED_POOLS.echo, 'echo');
+                    if (state.echoIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                     state.echoIdx++;
                 }
             } else if (state.tab === 3) {
+                const poolMap = { v2v3: GENERATED_POOLS.v2v3, passive: GENERATED_POOLS.passive, adj: GENERATED_POOLS.adj, chains: GENERATED_POOLS.chains };
+                const pool = filterExercisePool(poolMap[state.subMode] || GENERATED_POOLS.chains, state.subMode);
                 if (state.subMode === 'v2v3') {
                     if (!state.tenseV3Phase) {
                         state.tenseV3Phase = true;
                     } else {
+                        if (state.tenseIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                         state.tenseV3Phase = false;
                         state.tenseIdx++;
                     }
                 } else {
+                    if (state.tenseIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                     state.tenseIdx++;
                 }
             } else if (state.tab === 4) {
+                const pool = getBubblePool();
+                if (state.bubbleIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                 state.bubbleIdx++;
                 prepareBubbleDeckItem();
             } else if (state.tab === 5) {
+                const pools = { cond: GENERATED_POOLS.cond, wish: GENERATED_POOLS.wish, modal: GENERATED_POOLS.modal };
+                const pool = filterExercisePool(pools[state.subMode] || GENERATED_POOLS.cond, `adv_${state.subMode}`);
+                if (state.advIdx + 1 >= pool.length) { completeCurrentRound(); return; }
                 state.advIdx++;
             }
             renderWorkspace();
@@ -3907,6 +4387,11 @@
             state.paused = false;
             updatePauseButtonUI();
 
+            if (state.roundComplete) {
+                restartCurrentRound(false);
+                return;
+            }
+
             if (state.tab === 1 && (state.subMode === 'clusters' || state.subMode === 'mix2')) {
                 switchSubMode('v1_check');
                 return;
@@ -3917,8 +4402,8 @@
                 const info = getCurrentExpectedInfo();
                 renderWorkspace();
                 if (state.tab === 1) {
-                    const list = getActiveVerbs();
-                    const v = list[state.soundQuizIdx % list.length];
+                    const list = getOrderedActiveVerbs();
+                    const v = list[Math.min(state.soundQuizIdx, list.length - 1)];
                     audio.speakTrio(v);
                 } else {
                     audio.speakPhrase(info.speak);
@@ -3933,6 +4418,10 @@
         function updateDockNextLabel() {
             const btn = document.getElementById('btn-primary-next');
             if (!btn) return;
+            if (state.roundComplete) {
+                btn.textContent = '🔄 Заново';
+                return;
+            }
             if (state.tab === 1 && (state.subMode === 'clusters' || state.subMode === 'mix2')) {
                 btn.textContent = 'К проверке →';
                 return;
